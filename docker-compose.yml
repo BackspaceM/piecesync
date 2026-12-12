@@ -2,6 +2,8 @@ services:
   piecesync:
     image: backspacem/piecesync:latest
     container_name: piecesync
+    # 以 root 运行，避免挂载卷属主不匹配导致 SQLite 无法写入 /data
+    user: "0:0"
     restart: unless-stopped
     ports:
       - "10010:10010"
