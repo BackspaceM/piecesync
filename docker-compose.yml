@@ -11,6 +11,12 @@ services:
       - TZ=Asia/Shanghai
     volumes:
       - piecesync-data:/data
+      # 读取下载器的 .torrent 文件夹以计算 pieces-hash。按实际情况取消注释，
+      # 把「宿主机路径」改成下载器真实的种子目录；容器内路径与下方 UI「种子目录」保持一致。
+      # 冒号末尾的 :ro 表示只读——程序只读 .torrent，不会改动下载器文件。
+      # - /volume1/docker/qbittorrent/config/BT_backup:/torrents/qb:ro     # qBittorrent：API 导出优先，此目录仅兜底
+      # - /volume1/docker/transmission/config/torrents:/torrents/tr:ro    # Transmission：RPC 不提供导出，必须挂载
+      # - /volume1/docker/deluge/config/state:/torrents/deluge:ro         # Deluge：API 导出优先，此目录仅兜底
 
 volumes:
   piecesync-data:

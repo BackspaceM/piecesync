@@ -50,12 +50,28 @@ docker compose up -d
 
 默认监听 `10010` 端口，浏览器打开 `http://10.0.0.13:10010`，首次访问会引导创建管理员账户（账户保存在容器内 SQLite 数据库，卷 `piecesync-data` 持久化）。
 
-不用 compose 也可以：
+不用 compose 也可以（按需追加 `-v 宿主机种子目录:容器内目录:ro`）：
 
 ```bash
 docker run -d --name piecesync --restart unless-stopped \
-  -p 10010:10010 -v piecesync-data:/data backspacem/piecesync:latest
+  -p 10010:10010 -v piecesync-data:/data \
+  -v /volume1/docker/transmission/config/torrents:/torrents/tr:ro \
+  backspacem/piecesync:latest
 ```
+
+### 挂载下载器的种子目录
+
+程序靠读取下载器本地的 `.torrent` 文件计算 pieces-hash。下载器跑在宿主机或别的容器里时，要把它的种子文件夹挂进 PieceSync 容器（只读 `:ro` 即可），并在 PieceSync 的下载器设置里把「种子目录」填成**容器内的路径**：
+
+| 下载器 | 宿主机上的种子目录 | 是否必须挂载 |
+| --- | --- | --- |
+| Transmission | 配置目录下的 `torrents/` | **必须**——RPC 不提供导出，不挂就无法扫描 |
+| qBittorrent | 配置目录下的 `BT_backup/` | 可选——Web API 可直接导出，此目录仅作兜底 |
+| Deluge | 配置目录下的 `state/` | 可选——JSON-RPC 可直接导出，此目录仅作兜底 |
+
+例如上表 Transmission 挂到容器内 `/torrents/tr`，那么在 PieceSync 的该下载器设置里「种子目录」就要填 `/torrents/tr`。compose 文件里已给出三种目录的挂载示例，取消注释并改成自己的实际路径即可。
+
+注入走下载器 API，不写这些目录；跨主机/跨容器时若下载器报告的数据路径与它实际能访问的不同，用下载器设置里的 `pathFrom → pathTo` 做前缀替换。
 
 ### 环境变量
 
