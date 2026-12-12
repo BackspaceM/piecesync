@@ -124,6 +124,10 @@ func normalizeBase(raw, typ string) string {
 				break
 			}
 		}
+	case "Deluge":
+		if strings.HasSuffix(lower, "/json") {
+			base = base[:len(base)-len("/json")]
+		}
 	}
 	return strings.TrimRight(base, "/")
 }

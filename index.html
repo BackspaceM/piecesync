@@ -690,7 +690,6 @@
     </div>
       </div>
     </div>
-  </div>
   <div class="drawer-foot">
     <button class="btn" data-close>取消</button>
     <button class="btn primary" id="saveSiteBtn">保存站点</button>
@@ -733,7 +732,8 @@
           <select id="cType"><option>qBittorrent</option><option>Transmission</option><option>Deluge</option></select>
         </div>
       </div>
-      <div class="field"><label class="f">API 地址 *</label><input type="text" id="cUrl" class="mono" placeholder="http://192.168.1.10:8080"></div>
+      <div class="field"><label class="f">地址（IP 和端口） *</label><input type="text" id="cUrl" class="mono" placeholder="http://192.168.1.10:8080"><div class="hint">只填协议、IP 和端口，不要带路径。</div></div>
+      <div class="field"><label class="f">UI 路径</label><input type="text" id="cApiPath" class="mono" placeholder="/transmission/rpc"><div class="hint" id="cApiPathHint">按下载器类型自动填入默认值，一般无需修改。</div></div>
       <div class="field" id="cTorrentsDirWrap">
         <label class="f">种子文件目录（本机可读路径）</label>
         <input type="text" id="cTorrentsDir" class="mono">
@@ -1816,11 +1816,30 @@ function renderClients(){
   });
 }
 /* client drawer */
-const CF={name:'#cName',type:'#cType',enabled:'#cEnabled',url:'#cUrl',user:'#cUser',pass:'#cPass',
+const CF={name:'#cName',type:'#cType',enabled:'#cEnabled',url:'#cUrl',apiPath:'#cApiPath',user:'#cUser',pass:'#cPass',
   torrentsDir:'#cTorrentsDir',
   pathFrom:'#cPathFrom',pathTo:'#cPathTo',skipCheck:'#cSkipCheck',paused:'#cPaused',
   autoTMM:'#cAutoTMM',upLimit:'#cUpLimit',sequential:'#cSequential'};
 function cval(k){const el=$(CF[k]);return el.type==='checkbox'?el.checked:el.value;}
+// 各下载器 RPC/Web API 的默认路径，新增时自动填入
+const API_PATH={qBittorrent:'/api/v2',Transmission:'/transmission/rpc',Deluge:'/json'};
+// 把「地址 + 路径」拼成完整 API 地址；路径缺失时用该类型默认值
+function joinClientUrl(){
+  let host=cval('url').trim().replace(/\/+$/,'');
+  if(!host)return '';
+  if(!/^https?:\/\//i.test(host))host='http://'+host;
+  let p=cval('apiPath').trim();
+  if(!p||p==='/')p=API_PATH[cval('type')]||'';
+  if(!p)return host;
+  return host+'/'+p.replace(/^\/+/,'');
+}
+// 编辑时把已存的完整 URL 拆成「地址」和「路径」两栏
+function splitClientUrl(raw){
+  const s=(raw||'').trim();if(!s)return {host:'',path:''};
+  const m=s.match(/^(https?:\/\/[^/]+)(\/.*)?$/i);
+  if(!m)return {host:s,path:''};
+  return {host:m[1],path:m[2]||''};
+}
 const DIR_INFO={
   qBittorrent:{ph:'/BT_backup',
     hint:'qBittorrent 的种子文件在配置目录下的 BT_backup/，填这个目录在本机的可读路径即可。优先通过 API 导出 .torrent，此目录仅作兜底。只读即可。'},
@@ -1830,11 +1849,16 @@ const DIR_INFO={
     hint:'Deluge 的种子文件在 state/ 目录下。API 可直接导出 .torrent，此目录仅作兜底，只读即可。'}
 };
 function syncClientDirField(){
-  const d=DIR_INFO[cval('type')]||DIR_INFO.qBittorrent;
+  const t=cval('type'),d=DIR_INFO[t]||DIR_INFO.qBittorrent;
   $('#cTorrentsDir').placeholder=d.ph;
   $('#cTorrentsDirHint').textContent=d.hint;
+  $('#cApiPathHint').textContent=`${t} 的默认路径为 ${API_PATH[t]||'/'}，一般保持默认即可。`;
 }
-$('#cType').addEventListener('change',syncClientDirField);
+$('#cType').addEventListener('change',()=>{
+  // 切换类型时填入该类型的默认路径（用户仍可手动改）
+  $('#cApiPath').value=API_PATH[cval('type')]||'';
+  syncClientDirField();
+});
 let editingClient=null,connTested=false;
 function openClientEditor(id){
   editingClient=id;connTested=false;
@@ -1847,13 +1871,17 @@ function openClientEditor(id){
     const el=$(CF[k]);
     if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]??'';
   });
+  // 把已存的完整 URL 拆成两栏；新增时按类型填入默认路径
+  const sp=splitClientUrl(v.url);
+  $('#cUrl').value=sp.host;
+  $('#cApiPath').value=sp.path||API_PATH[cval('type')]||'';
   syncClientDirField();
   const r=$('#connResult');r.className='conn-result';r.textContent='';
   openDrawer('#clientDrawer');
 }
 $('#testConnBtn').onclick=async()=>{
-  const r=$('#connResult'),url=cval('url').trim();
-  if(!url){r.className='conn-result bad show';r.textContent='✗ 请先填写 API 地址';return;}
+  const r=$('#connResult'),url=joinClientUrl();
+  if(!cval('url').trim()){r.className='conn-result bad show';r.textContent='✗ 请先填写地址（IP 和端口）';return;}
   r.className='conn-result testing show';r.textContent='… 正在建立短连接并验证 API 权限';
   try{
     const res=await api('/api/clients/test',{method:'POST',body:{id:editingClient||'',type:cval('type'),url,
@@ -1865,8 +1893,9 @@ $('#testConnBtn').onclick=async()=>{
   }catch(e){r.className='conn-result bad show';r.textContent='✗ '+e.message;}
 };
 $('#saveClientBtn').onclick=async()=>{
-  const name=cval('name').trim(),url=cval('url').trim();
-  if(!name||!url){toast('请填写名称与 API 地址');return;}
+  const name=cval('name').trim(),url=joinClientUrl();
+  if(!cval('url').trim()){toast('请填写地址（IP 和端口）');return;}
+  if(!name){toast('请填写名称');return;}
   const data={name,type:cval('type'),enabled:cval('enabled'),url,user:cval('user'),pass:cval('pass'),
     torrentsDir:cval('torrentsDir').trim(),
     pathFrom:cval('pathFrom'),pathTo:cval('pathTo'),skipCheck:cval('skipCheck'),
