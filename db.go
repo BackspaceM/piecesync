@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT
   src_client TEXT NOT NULL DEFAULT '', src_hash TEXT NOT NULL DEFAULT '', save_path TEXT NOT NULL DEFAULT '',
   created INTEGER NOT NULL, updated INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_tasks_src ON tasks(src_client, src_hash);
+-- 程序注入回下载器的种子 infohash：扫描时跳过，避免辅种种子被当成新种子反复扫描（套娃）
+CREATE TABLE IF NOT EXISTS injected(client TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY(client, hash));
 CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, html TEXT NOT NULL, color TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, queue TEXT NOT NULL, msg TEXT NOT NULL, type TEXT NOT NULL);
 `
@@ -278,7 +280,7 @@ func (d *DB) setTaskStatus(id int64, status string, progress int) {
 }
 
 func (d *DB) tasksList() []Task {
-	rows, err := d.sql.Query(`SELECT id,name,hash,size,site,status,progress,src_client,src_hash,save_path,created,updated FROM tasks ORDER BY id DESC LIMIT 2000`)
+	rows, err := d.sql.Query(`SELECT id,name,hash,size,site,status,progress,src_client,src_hash,save_path,created,updated FROM tasks ORDER BY id DESC`)
 	if err != nil {
 		return nil
 	}
@@ -307,6 +309,34 @@ func (d *DB) taskExists(srcClient, srcHash string) bool {
 	var id int64
 	err := d.sql.QueryRow(`SELECT id FROM tasks WHERE src_client=? AND src_hash=?`, srcClient, srcHash).Scan(&id)
 	return err == nil
+}
+
+// markInjected 记录程序注入回下载器的种子 infohash，扫描时据此跳过辅种种子。
+func (d *DB) markInjected(client, hash string) {
+	if client == "" || hash == "" {
+		return
+	}
+	d.sql.Exec(`INSERT OR IGNORE INTO injected(client, hash) VALUES(?, ?)`, client, hash)
+}
+
+// isInjected 判断某个种子是否是本程序注入的辅种（避免重复扫描）。
+func (d *DB) isInjected(client, hash string) bool {
+	var n int
+	err := d.sql.QueryRow(`SELECT 1 FROM injected WHERE client=? AND hash=?`, client, hash).Scan(&n)
+	return err == nil
+}
+
+// clearTasks 清空全部任务，保留注入标记（injected）：
+// 重新扫描时源种子会重建，而程序注入过的辅种种子仍被跳过，避免把辅种再扫一遍。
+func (d *DB) clearTasks() {
+	d.sql.Exec(`DELETE FROM tasks`)
+	d.compact()
+}
+
+// clearInjected 清空注入标记，使所有种子（含历史辅种）都参与下一次扫描。
+func (d *DB) clearInjected() {
+	d.sql.Exec(`DELETE FROM injected`)
+	d.compact()
 }
 
 func (d *DB) deleteTask(id int64) {

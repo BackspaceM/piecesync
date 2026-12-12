@@ -354,6 +354,8 @@ input[type=checkbox]{width:15px;height:15px;accent-color:var(--violet);cursor:po
 .bulk-bar.show{display:flex}
 .bulk-bar .n{font-family:var(--display);color:#c9c0ff;font-weight:700}
 .table-foot{display:flex;justify-content:space-between;align-items:center;padding:13px 4px 0;color:var(--dim);font-size:12px}
+.task-pager{display:inline-flex;align-items:center;gap:2px}
+.task-pager .btn:disabled{opacity:.35;cursor:default}
 /* ---------- drawer ---------- */
 .scrim{position:fixed;inset:0;background:rgba(5,7,12,.8);z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.show{opacity:1;pointer-events:auto}

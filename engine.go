@@ -606,7 +606,8 @@ func (e *Engine) runDL(j *dlJob) {
 		e.retryOrFailDL(j, err)
 		return
 	}
-	if _, err := parseTorrent(raw); err != nil {
+	ti, err := parseTorrent(raw)
+	if err != nil {
 		e.retryOrFailDL(j, fmt.Errorf("站点返回的种子文件无效：%v", err))
 		return
 	}
@@ -628,6 +629,8 @@ func (e *Engine) runDL(j *dlJob) {
 		e.retryOrFailDL(j, err)
 		return
 	}
+	// 记录注入回源下载器的种子 infohash，扫描时跳过，杜绝辅种种子反复重建任务（套娃）
+	e.db.markInjected(cl.ID, ti.InfoHash)
 	paused := opts.Paused
 	status := "seeding"
 	if paused {
@@ -857,6 +860,10 @@ func (e *Engine) TriggerScan(pick []string) (int, []string, error) {
 			if e.db.taskExists(src.ID, rt.Hash) {
 				continue
 			}
+			// 跳过本程序注入过的辅种种子：它们没有新的 pieces-hash 价值，重复扫描只会套娃
+			if e.db.isInjected(src.ID, rt.Hash) {
+				continue
+			}
 			savePath := rt.SavePath
 			if savePath == "" && rt.ContentPath != "" {
 				savePath = path.Dir(rt.ContentPath)
@@ -1040,6 +1047,29 @@ func (e *Engine) DeleteTask(id int64) {
 	delete(e.pend, id)
 	delete(e.claimed, id)
 	e.mu.Unlock()
+}
+
+// ClearTasks 清空全部任务并重置内存队列，使下载器里的种子可以整体重新扫描。
+// 保留 injected 标记：重新扫描时程序注入过的辅种种子仍会被跳过。
+func (e *Engine) ClearTasks() {
+	e.mu.Lock()
+	e.gen++
+	e.queries = nil
+	e.dls = nil
+	e.hashOrder = nil
+	e.hashSet = map[int64]bool{}
+	e.pend = map[int64]int{}
+	e.claimed = map[int64]bool{}
+	for _, q := range e.qHash {
+		q.BackoffUntil = time.Time{}
+		q.Strikes = 0
+	}
+	for _, q := range e.qDL {
+		q.BackoffUntil = time.Time{}
+		q.Strikes = 0
+	}
+	e.mu.Unlock()
+	e.db.clearTasks()
 }
 
 func filterQueries(in []*queryJob, id int64) []*queryJob {

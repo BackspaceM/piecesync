@@ -105,6 +105,7 @@ func main() {
 	mux.HandleFunc("PUT /api/queues", app.requireAuth("admin", "operator")(app.handleQueuesPut))
 	mux.HandleFunc("POST /api/queues/reset", app.requireAuth("admin", "operator")(app.handleQueueReset))
 
+	mux.HandleFunc("POST /api/tasks/clear", app.requireAuth("admin", "operator")(app.handleTasksClear))
 	mux.HandleFunc("POST /api/tasks/{id}/retry", app.requireAuth("admin", "operator")(app.handleTaskRetry))
 	mux.HandleFunc("POST /api/tasks/{id}/resume", app.requireAuth("admin", "operator")(app.handleTaskResume))
 	mux.HandleFunc("DELETE /api/tasks/{id}", app.requireAuth("admin", "operator")(app.handleTaskDelete))

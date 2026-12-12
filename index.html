@@ -382,6 +382,7 @@
               <option value="">全部启用的下载器</option>
             </select>
             <button class="btn primary" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>立即扫描</button>
+            <button class="btn" id="clearTasksBtn" title="清空全部任务后重新扫描">清空重扫</button>
           </div>
         </div>
         <div class="task-toolbar">
@@ -433,6 +434,7 @@
         </div>
         <div class="table-foot">
           <span id="taskFootCount">共 0 条</span>
+          <span id="taskPager" class="task-pager"></span>
           <span class="mono">pieces-hash = SHA1(拼接的 piece 哈希)</span>
         </div>
       </section>
@@ -881,7 +883,7 @@ const state={
   series:{hash:Array(60).fill(0),dl:Array(60).fill(0),events:Array(60).fill(0)},
   stats:{matched:0,todayHit:0,volume:0,throttle:0,local:0},
   events:[],activity:[],
-  filter:'all',search:'',sort:'time',selected:new Set(),siteQueues:[],clientFilter:'',
+  filter:'all',search:'',sort:'time',selected:new Set(),siteQueues:[],clientFilter:'',taskPage:1,
   editingSite:null,detailTask:null,removedBuffer:null,
 };
 /* ================= toast ================= */
@@ -1428,10 +1430,16 @@ function filteredTasks(){
   }
   return list;
 }
+const TASK_PAGE_SIZE=100;
 function renderTasks(){
   const list=filteredTasks();
+  const pageCount=Math.max(1,Math.ceil(list.length/TASK_PAGE_SIZE));
+  if(state.taskPage>pageCount)state.taskPage=pageCount;
+  if(state.taskPage<1)state.taskPage=1;
+  const page=state.taskPage;
+  const shown=list.slice((page-1)*TASK_PAGE_SIZE,page*TASK_PAGE_SIZE);
   const tbody=$('#taskTbody');
-  tbody.innerHTML=list.map(t=>{
+  tbody.innerHTML=shown.map(t=>{
     const st=STATUS[t.status],site=sites.find(s=>s.id===t.site),src=clients.find(c=>c.id===t.srcClient);
     const showProgress=['hashing','downloading'].includes(t.status);
     return `<tr data-id="${t.id}">
@@ -1451,6 +1459,16 @@ function renderTasks(){
     </tr>`;
   }).join('')||`<tr><td colspan="9"><div class="q-empty" style="border:none">没有符合条件的任务</div></td></tr>`;
   $('#taskFootCount').textContent=`共 ${list.length} 条 · 做种 ${tasks.filter(t=>t.status==='seeding').length} · 进行中 ${tasks.filter(t=>statusGroup(t)==='working').length}`;
+  /* pager */
+  const pager=$('#taskPager');
+  if(pager){
+    pager.innerHTML=`<button class="btn sm" data-page="prev" ${page<=1?'disabled':''}>上一页</button>
+      <span class="mono" style="padding:0 8px">第 ${page} / ${pageCount} 页</span>
+      <button class="btn sm" data-page="next" ${page>=pageCount?'disabled':''}>下一页</button>`;
+    pager.querySelectorAll('button[data-page]').forEach(b=>b.onclick=()=>{
+      state.taskPage+=b.dataset.page==='next'?1:-1;renderTasks();
+    });
+  }
   /* row events */
   $$('#taskTbody tr[data-id]').forEach(tr=>{
     tr.onclick=e=>{
@@ -1515,6 +1533,19 @@ async function doScan(forceAll){
 }
 $('#scanBtn').onclick=()=>doScan();
 $('#injectBtn').onclick=()=>doScan(true);
+$('#clearTasksBtn').onclick=async()=>{
+  const ok=window.confirm('清空全部任务后重新扫描？\n\n默认保留「已注入辅种」标记，重扫时这些辅种种子会被跳过，不会重复套娃。\n此操作不可撤销。');
+  if(!ok)return;
+  const all=window.confirm('是否连辅种标记一起清空？\n\n确定 = 全部种子（含历史辅种）都重新参与扫描；\n取消 = 保留标记，只重扫源种子。');
+  const btn=$('#clearTasksBtn');btn.disabled=true;
+  try{
+    await api('/api/tasks/clear',{method:'POST',body:{clearInjected:all}});
+    state.selected.clear();state.taskPage=1;
+    toast(all?'任务与辅种标记已清空':'任务已清空（辅种标记保留）');
+    await doScan(true);
+  }catch(e){errToast(e);}
+  finally{btn.disabled=false;}
+};
 $('#resetQueueBtn').onclick=async()=>{
   try{
     await api('/api/queues/reset',{method:'POST'});
@@ -1522,11 +1553,11 @@ $('#resetQueueBtn').onclick=async()=>{
     await refreshUI();
   }catch(e){errToast(e);}
 };
-$('#taskSearch').addEventListener('input',e=>{state.search=e.target.value;renderTasks();});
-$('#taskSort').addEventListener('change',e=>{state.sort=e.target.value;renderTasks();});
+$('#taskSearch').addEventListener('input',e=>{state.search=e.target.value;state.taskPage=1;renderTasks();});
+$('#taskSort').addEventListener('change',e=>{state.sort=e.target.value;state.taskPage=1;renderTasks();});
 $$('#statusChips .chip').forEach(c=>c.onclick=()=>{
   $$('#statusChips .chip').forEach(x=>x.classList.remove('active'));
-  c.classList.add('active');state.filter=c.dataset.status;renderTasks();
+  c.classList.add('active');state.filter=c.dataset.status;state.taskPage=1;renderTasks();
 });
 $('#checkAll').onchange=e=>{
   const list=filteredTasks();
@@ -1544,7 +1575,7 @@ $('#bulkRetry').onclick=async()=>{
 };
 $('#bulkDelete').onclick=()=>deleteTasks([...state.selected]);
 $$('thead th.sortable').forEach(th=>th.onclick=()=>{
-  state.sort=th.dataset.sort;$('#taskSort').value=th.dataset.sort;renderTasks();
+  state.sort=th.dataset.sort;$('#taskSort').value=th.dataset.sort;state.taskPage=1;renderTasks();
 });
 /* ================= task detail ================= */
 function openTaskDetail(id){
@@ -1938,7 +1969,7 @@ function rebuildTaskClientOptions(){
   if(state.clientFilter&&!clients.some(c=>c.id===state.clientFilter))state.clientFilter='';
   sel.value=state.clientFilter;
 }
-$('#taskClientSel').onchange=()=>{state.clientFilter=$('#taskClientSel').value;renderTasks();};
+$('#taskClientSel').onchange=()=>{state.clientFilter=$('#taskClientSel').value;state.taskPage=1;renderTasks();};
 /* cron 预览与校验（与 Go 端解析规则一致） */
 function parseCronFieldJS(f,lo,hi){
   const out=new Set();

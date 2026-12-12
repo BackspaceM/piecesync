@@ -516,6 +516,21 @@ func (a *App) handleEngineToggle(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"running": *req.Running})
 }
 
+func (a *App) handleTasksClear(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ClearInjected bool `json:"clearInjected"`
+	}
+	json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req)
+	a.eng.ClearTasks()
+	note := "清空任务"
+	if req.ClearInjected {
+		a.db.clearInjected()
+		note += "及辅种标记"
+	}
+	a.db.audit(userFromCtx(r).Name, note+"（准备重新扫描）")
+	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
 func (a *App) handleTaskRetry(w http.ResponseWriter, r *http.Request) {
 	id := parseInt64(r.PathValue("id"))
 	if err := a.eng.RetryTask(id); err != nil {

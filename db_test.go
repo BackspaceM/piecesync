@@ -57,6 +57,46 @@ func TestDBAutoVacuum(t *testing.T) {
 	}
 }
 
+func TestInjectedDedup(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "injected.db")
+	d, err := openDB(path)
+	if err != nil {
+		t.Fatalf("openDB: %v", err)
+	}
+	defer d.sql.Close()
+
+	c, h := "tr-1", "aabbccdd"
+	if d.isInjected(c, h) {
+		t.Fatal("新库不应有注入标记")
+	}
+	d.markInjected(c, h)
+	if !d.isInjected(c, h) {
+		t.Fatal("markInjected 后应命中")
+	}
+	if d.isInjected("other", h) || d.isInjected(c, "ffff") {
+		t.Fatal("注入标记应按 (client,hash) 隔离")
+	}
+	d.markInjected(c, h) // 重复写入不应报错
+	if err := d.addTask(&Task{Name: "x", SrcHash: "src", Status: "unmatched"}); err != nil {
+		t.Fatal(err)
+	}
+	// 清空任务保留注入标记
+	d.clearTasks()
+	if !d.isInjected(c, h) {
+		t.Fatal("clearTasks 应保留注入标记")
+	}
+	var n int
+	d.sql.QueryRow(`SELECT COUNT(*) FROM tasks`).Scan(&n)
+	if n != 0 {
+		t.Fatalf("clearTasks 后任务数 = %d, want 0", n)
+	}
+	// 彻底清空连标记一起清
+	d.clearInjected()
+	if d.isInjected(c, h) {
+		t.Fatal("clearInjected 后不应再有注入标记")
+	}
+}
+
 func TestDBMigrationFromLegacy(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "legacy.db")
 	// 先以默认（NONE）模式建库并制造空闲页，模拟旧版本数据库
