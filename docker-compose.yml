@@ -1,7 +1,6 @@
 services:
   piecesync:
-    build: .
-    image: piecesync:latest
+    image: backspacem/piecesync:latest
     container_name: piecesync
     restart: unless-stopped
     ports:

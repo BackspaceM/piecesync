@@ -37,14 +37,15 @@ systemctl status piecesync
 
 浏览器打开 `http://10.0.0.13:10010`，首次访问创建管理员账户。数据库文件在 `/opt/piecesync/piecesync.db`，备份时拷贝它或使用界面里的「导出配置」。
 
-## 在 Docker 中部署（LXC 10.0.0.13）
+## 在 Docker 中部署
 
-要求：主机已安装 docker 与 docker compose 插件。
+要求：主机已安装 docker 与 docker compose 插件。镜像已发布到 Docker Hub，开箱即用，无需构建。
+
+把 `docker-compose.yml` 放到任意目录（如 `/opt/piecesync`）后执行：
 
 ```bash
-# 把整个项目目录拷贝到 LXC 上，例如 /opt/piecesync
 cd /opt/piecesync
-docker compose up -d --build
+docker compose up -d
 ```
 
 默认监听 `10010` 端口，浏览器打开 `http://10.0.0.13:10010`，首次访问会引导创建管理员账户（账户保存在容器内 SQLite 数据库，卷 `piecesync-data` 持久化）。
@@ -52,9 +53,8 @@ docker compose up -d --build
 不用 compose 也可以：
 
 ```bash
-docker build -t piecesync .
 docker run -d --name piecesync --restart unless-stopped \
-  -p 10010:10010 -v piecesync-data:/data piecesync
+  -p 10010:10010 -v piecesync-data:/data backspacem/piecesync:latest
 ```
 
 ### 环境变量
@@ -69,8 +69,8 @@ docker run -d --name piecesync --restart unless-stopped \
 
 ```bash
 cd /opt/piecesync
-git pull   # 或覆盖新文件
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 数据都在 `piecesync-data` 卷里，重建容器不丢配置与账户。
