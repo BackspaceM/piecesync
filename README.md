@@ -56,6 +56,7 @@ docker compose up -d
 docker run -d --name piecesync --restart unless-stopped \
   -p 10010:10010 -v piecesync-data:/data \
   -v /volume1/docker/transmission/config/torrents:/torrents/tr:ro \
+  -e PUID=10001 -e PGID=10001 -e TZ=Asia/Shanghai \
   backspacem/piecesync:latest
 ```
 
@@ -80,6 +81,10 @@ docker run -d --name piecesync --restart unless-stopped \
 | `PORT` | `10010` | 监听端口 |
 | `DB_PATH` | `/data/piecesync.db` | SQLite 数据库路径 |
 | `TZ` | 跟随容器 | 时区，建议 `Asia/Shanghai` |
+| `PUID` | `10001` | 运行进程的 uid，见下方说明 |
+| `PGID` | `10001` | 运行进程的 gid，见下方说明 |
+
+容器以 root 启动，启动时按 `PUID`/`PGID` 调整内置用户、把 `/data` 属主改成该用户，再降权运行主程序。这样挂载卷属主不匹配也不会出现 SQLite 打不开数据库的问题。在 NAS 上建议填你在 NAS 里的用户 uid/gid（可用 `id 用户名` 查询），与下载器容器保持一致，读它的种子目录更顺畅。镜像支持 LinuxServer.io 风格的 `PUID`/`PGID`，用法和其他容器一样。
 
 ### 更新
 
