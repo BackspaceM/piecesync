@@ -84,7 +84,7 @@ PORT=10010 DB_PATH=piecesync.db ./piecesync
 
 ## 使用顺序
 
-1. **下载器**：接入 qBittorrent（Web API v2）或 Transmission（RPC），点「测试连接」确认可达；按需配置跳过校验、注入后暂停、上传限速。路径前缀替换只在下载器与数据不在同一挂载点时填写。每个下载器都可以填写本机可读的种子目录：qBittorrent 是配置目录下的 `BT_backup/`，优先通过 API 导出 .torrent、该目录仅作兜底；Transmission 是配置目录下的 `torrents/`，RPC 不提供导出，必须把该目录挂载或同步到本机并填入此处才能作为扫描来源。注入始终走下载器 API。
+1. **下载器**：接入 qBittorrent（Web API v2）、Transmission（RPC）或 Deluge（Web API / JSON-RPC），点「测试连接」确认可达；按需配置跳过校验、注入后暂停。路径前缀替换只在下载器与数据不在同一挂载点时填写。每个下载器都可以填写本机可读的种子目录：qBittorrent 是配置目录下的 `BT_backup/`，Deluge 是 `state/`，两者优先通过 API 导出 .torrent、该目录仅作兜底；Transmission 是配置目录下的 `torrents/`，RPC 不提供导出，必须把该目录挂载或同步到本机并填入此处才能作为扫描来源。注入始终走下载器 API。
 2. **站点配置**：选「接口类型」——
    - **标准 PT 站**：从「选择站点」下拉选中你的站点（内置 20+ 常见 NexusPHP 站，接口地址自动填好），只填 Passkey 即可保存；列表外的站点按 `https://域名/api/pieces-hash` 格式手填接口地址。
    - **HDWing**：接口地址自动填好，只填 Passkey。
@@ -101,7 +101,7 @@ PORT=10010 DB_PATH=piecesync.db ./piecesync
 - `auth.go` 会话 / 角色 / 审计
 - `state.go` 状态与各资源的 HTTP 接口
 - `engine.go` 扫描、队列、查询、注入、通知
-- `downloaders.go` qBittorrent / Transmission 客户端实现
+- `downloaders.go` qBittorrent / Transmission / Deluge 客户端实现
 - `siteapi.go` 站点 API 请求与三种接口模式适配
 - `torrent.go` torrent 解析与 pieces-hash 计算
 - `cron.go` 5 段 cron 解析

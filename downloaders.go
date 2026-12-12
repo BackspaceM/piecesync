@@ -49,14 +49,15 @@ type Downloader interface {
 	Add(ctx context.Context, torrent []byte, opts AddOpts) error
 }
 
-var errUnsupported = errors.New("该下载器暂未支持自动辅种，请改用 qBittorrent 或 Transmission")
+var errUnsupported = errors.New("该下载器暂未支持自动辅种，请改用 qBittorrent / Transmission / Deluge")
 
 // canExport 判断下载器能否获取原始 .torrent（计算 pieces-hash 的前提）
 func canExport(c Client) bool {
-	if c.Type == "qBittorrent" {
+	// qBittorrent 与 Deluge 的 API 都能直接导出 .torrent
+	if c.Type == "qBittorrent" || c.Type == "Deluge" {
 		return true
 	}
-	// 其余类型（Transmission 等）RPC 不提供 .torrent 导出，只能读取其 torrents 目录
+	// Transmission RPC 不提供导出；其他类型只能读取本地 torrents 目录
 	return strings.TrimSpace(c.TorrentsDir) != ""
 }
 
@@ -141,6 +142,8 @@ func newDownloader(c Client) (Downloader, error) {
 		return newQB(base, c.User, c.Pass, strings.TrimSpace(c.TorrentsDir), c.InsecureTLS), nil
 	case "Transmission":
 		return newTR(base, c.User, c.Pass, strings.TrimSpace(c.TorrentsDir), c.InsecureTLS), nil
+	case "Deluge":
+		return newDeluge(base, c.User, c.Pass, strings.TrimSpace(c.TorrentsDir), c.InsecureTLS), nil
 	default:
 		return nil, errUnsupported
 	}
@@ -503,6 +506,219 @@ func (t *trClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
 		} `json:"torrent-added"`
 	}
 	if err := t.rpc(ctx, "torrent-add", args, &out); err != nil {
+		return err
+	}
+	return nil
+}
+
+/* ---------- Deluge ---------- */
+// Deluge Web UI 使用 JSON-RPC：POST /json，登录通过 cookie 保持会话。
+type delugeClient struct {
+	base  string
+	pass  string
+	dir   string
+	hc    *http.Client
+	mu    sync.Mutex
+	ok    bool
+	reqID int
+}
+
+func newDeluge(base, user, pass, dir string, insecure bool) *delugeClient {
+	jar, _ := cookiejar.New(nil)
+	return &delugeClient{base: base, pass: pass, dir: dir, hc: dlHTTPClient(20*time.Second, jar, insecure)}
+}
+
+// rpc 调用 Deluge JSON-RPC。登录态失效时自动重新登录并重试一次。
+func (d *delugeClient) rpc(ctx context.Context, method string, params []any, out any) error {
+	call := func() ([]byte, int, error) {
+		d.mu.Lock()
+		d.reqID++
+		id := d.reqID
+		d.mu.Unlock()
+		body, _ := json.Marshal(map[string]any{"method": method, "params": params, "id": id})
+		req, err := http.NewRequestWithContext(ctx, "POST", d.base+"/json", bytes.NewReader(body))
+		if err != nil {
+			return nil, 0, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := d.hc.Do(req)
+		if err != nil {
+			return nil, 0, fmt.Errorf("无法连接 Deluge: %v", err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
+		return b, resp.StatusCode, nil
+	}
+
+	var lastErr error
+	for attempt := 0; attempt < 2; attempt++ {
+		if method != "auth.login" && method != "daemon.get_version" {
+			d.mu.Lock()
+			logged := d.ok
+			d.mu.Unlock()
+			if !logged {
+				if err := d.login(ctx); err != nil {
+					return err
+				}
+			}
+		}
+		b, status, err := call()
+		if err != nil {
+			return err
+		}
+		if status >= 400 {
+			return fmt.Errorf("Deluge 返回 HTTP %d", status)
+		}
+		var res struct {
+			Result json.RawMessage `json:"result"`
+			Error  json.RawMessage `json:"error"`
+		}
+		if err := json.Unmarshal(b, &res); err != nil {
+			return fmt.Errorf("解析 Deluge 响应失败: %v", err)
+		}
+		if len(res.Error) > 0 && string(res.Error) != "null" {
+			// 会话失效：_session_id 未在请求中传递或已过期，重新登录
+			if strings.Contains(string(res.Error), "not logged in") || strings.Contains(string(res.Error), "Unauthorized") {
+				d.mu.Lock()
+				d.ok = false
+				d.mu.Unlock()
+				lastErr = errors.New("Deluge 会话失效，正在重新登录")
+				continue
+			}
+			return fmt.Errorf("Deluge: %s", strings.TrimSpace(string(res.Error)))
+		}
+		if out != nil && len(res.Result) > 0 && string(res.Result) != "null" {
+			if err := json.Unmarshal(res.Result, out); err != nil {
+				return fmt.Errorf("解析 Deluge 结果失败: %v", err)
+			}
+		}
+		return nil
+	}
+	if lastErr != nil {
+		return lastErr
+	}
+	return errors.New("Deluge 会话协商失败")
+}
+
+func (d *delugeClient) login(ctx context.Context) error {
+	d.mu.Lock()
+	if d.ok {
+		d.mu.Unlock()
+		return nil
+	}
+	d.reqID++
+	id := d.reqID
+	d.mu.Unlock()
+	body, _ := json.Marshal(map[string]any{"method": "auth.login", "params": []any{d.pass}, "id": id})
+	req, err := http.NewRequestWithContext(ctx, "POST", d.base+"/json", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := d.hc.Do(req)
+	if err != nil {
+		return fmt.Errorf("无法连接 Deluge: %v", err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	var res struct {
+		Result bool            `json:"result"`
+		Error  json.RawMessage `json:"error"`
+	}
+	if err := json.Unmarshal(b, &res); err != nil {
+		return fmt.Errorf("解析 Deluge 登录响应失败: %v", err)
+	}
+	if !res.Result || (len(res.Error) > 0 && string(res.Error) != "null") {
+		return errors.New("Deluge 密码错误或登录失败")
+	}
+	d.mu.Lock()
+	d.ok = true
+	d.mu.Unlock()
+	return nil
+}
+
+func (d *delugeClient) Test(ctx context.Context) (string, string, error) {
+	var version string
+	if err := d.rpc(ctx, "daemon.get_version", []any{}, &version); err != nil {
+		return "", "", err
+	}
+	api := "Web API (JSON-RPC)"
+	if d.dir != "" {
+		n, err := countTorrentFiles(d.dir)
+		if err != nil {
+			return "", "", fmt.Errorf("API 可达，但种子目录不可读：%v", err)
+		}
+		api += fmt.Sprintf(" · 目录 %d 个种子", n)
+	}
+	return version, api, nil
+}
+
+func (d *delugeClient) List(ctx context.Context) ([]RemoteTorrent, error) {
+	fields := []string{"name", "hash", "total_size", "progress", "save_path", "state", "time_added", "label", "total_done"}
+	var raw map[string]struct {
+		Name      string  `json:"name"`
+		Hash      string  `json:"hash"`
+		Size      int64   `json:"total_size"`
+		Progress  float64 `json:"progress"`
+		SavePath  string  `json:"save_path"`
+		State     string  `json:"state"`
+		AddedOn   int64   `json:"time_added"`
+		Label     string  `json:"label"`
+		Completed int64   `json:"total_done"`
+	}
+	if err := d.rpc(ctx, "core.get_torrents_status", []any{map[string]any{}, fields}, &raw); err != nil {
+		return nil, err
+	}
+	out := make([]RemoteTorrent, 0, len(raw))
+	for _, t := range raw {
+		prog := t.Progress
+		if prog <= 0 && t.Size > 0 {
+			prog = float64(t.Completed) / float64(t.Size)
+		}
+		out = append(out, RemoteTorrent{
+			Hash: strings.ToLower(t.Hash), Name: t.Name, Size: t.Size, Progress: prog,
+			SavePath: t.SavePath, ContentPath: t.SavePath, Category: t.Label, State: t.State, AddedOn: t.AddedOn,
+		})
+	}
+	return out, nil
+}
+
+func (d *delugeClient) TorrentFile(ctx context.Context, hash string) ([]byte, error) {
+	var res struct {
+		Filename string `json:"filename"`
+		Filedump string `json:"filedump"`
+	}
+	// Deluge 以 torrent_id（即 infohash）导出，filedump 为 base64
+	if err := d.rpc(ctx, "core.get_torrent_file", []any{hash, true}, &res); err == nil && res.Filedump != "" {
+		if b, derr := base64.StdEncoding.DecodeString(res.Filedump); derr == nil && len(b) > 0 {
+			return b, nil
+		}
+	}
+	if d.dir != "" {
+		if b, derr := torrentFileFromDir(d.dir, hash); derr == nil {
+			return b, nil
+		}
+	}
+	return nil, errors.New("Deluge 导出种子失败，可在设置中填写本地种子目录作为兜底")
+}
+
+func (d *delugeClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
+	opts := map[string]any{
+		"paused":    o.Paused,
+		"save_path": o.SavePath,
+	}
+	if o.SkipCheck {
+		opts["seed_mode"] = true
+	}
+	if o.Sequential {
+		opts["sequential_download"] = true
+	}
+	if o.Category != "" {
+		opts["label"] = o.Category
+	}
+	params := []any{"crossseed.torrent", base64.StdEncoding.EncodeToString(torrent), opts}
+	var id string
+	if err := d.rpc(ctx, "core.add_torrent_file", params, &id); err != nil {
 		return err
 	}
 	return nil

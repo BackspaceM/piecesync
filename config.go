@@ -145,7 +145,7 @@ type ClientStats struct {
 type Client struct {
 	ID          string      `json:"id"`
 	Name        string      `json:"name"`
-	Type        string      `json:"type"` // qBittorrent / Transmission / Deluge / uTorrent
+	Type        string      `json:"type"` // qBittorrent / Transmission / Deluge
 	URL         string      `json:"url"`
 	User        string      `json:"user"`
 	Pass        string      `json:"pass"`

@@ -46,7 +46,7 @@
       </div>
       <ul class="auth-feats">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>内置 20+ 站点接口预设，只填 Passkey 即可</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>qBittorrent / Transmission</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>qBittorrent / Transmission / Deluge</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>注入始终使用源种子目录 · 命中站点去重</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>查询与下载分队列限速 · 被限速自动退避</li>
       </ul>
@@ -729,7 +729,7 @@
       <div class="form-2col">
         <div class="field"><label class="f">名称 *</label><input type="text" id="cName" placeholder="如 qBittorrent · 主力"></div>
         <div class="field"><label class="f">类型</label>
-          <select id="cType"><option>qBittorrent</option><option>Transmission</option><option>Deluge</option><option>uTorrent</option></select>
+          <select id="cType"><option>qBittorrent</option><option>Transmission</option><option>Deluge</option></select>
         </div>
       </div>
       <div class="field"><label class="f">API 地址 *</label><input type="text" id="cUrl" class="mono" placeholder="http://192.168.1.10:8080"></div>
@@ -1826,9 +1826,7 @@ const DIR_INFO={
   Transmission:{ph:'/torrents',
     hint:'Transmission 的种子文件在配置目录下的 torrents/，填这个目录在本机的可读路径即可。RPC 不提供 .torrent 导出，必须填写才能作为扫描来源；留空则只能作为注入目标。只读即可。'},
   Deluge:{ph:'/state',
-    hint:'Deluge 的种子文件在 state/ 目录下。注意：该类型暂不支持自动辅种。'},
-  uTorrent:{ph:'',
-    hint:'uTorrent 默认不保留 .torrent 文件，需在设置中开启保存后填入该目录。注意：该类型暂不支持自动辅种。'}
+    hint:'Deluge 的种子文件在 state/ 目录下。API 可直接导出 .torrent，此目录仅作兜底，只读即可。'}
 };
 function syncClientDirField(){
   const d=DIR_INFO[cval('type')]||DIR_INFO.qBittorrent;
