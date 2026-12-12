@@ -1,0 +1,6 @@
+.git
+*.md
+dist/
+piecesync.db*
+*.exe
+.DS_Store

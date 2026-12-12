@@ -1,0 +1,15 @@
+services:
+  piecesync:
+    build: .
+    image: piecesync:latest
+    container_name: piecesync
+    restart: unless-stopped
+    ports:
+      - "10010:10010"
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - piecesync-data:/data
+
+volumes:
+  piecesync-data:

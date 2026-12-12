@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PieceSync · 辅种工作台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%20fill='none'%3E%3Cdefs%3E%3ClinearGradient%20id='lg'%20x1='0'%20y1='0'%20x2='40'%20y2='40'%3E%3Cstop%20offset='0'%20stop-color='%238b7cf7'/%3E%3Cstop%20offset='1'%20stop-color='%2338cfe0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M20%203%20L34%2011%20V29%20L20%2037%20L6%2029%20V11%20Z'%20stroke='url(%23lg)'%20stroke-width='2.2'%20fill='rgba(139%2C124%2C247%2C.08)'/%3E%3Cpath%20d='M20%2011%20L27%2015%20V23%20L20%2027%20L13%2023%20V15%20Z'%20fill='url(%23lg)'%20opacity='.9'/%3E%3Ccircle%20cx='20'%20cy='19'%20r='2.6'%20fill='%230a0c12'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%20fill='none'%3E%3Cdefs%3E%3ClinearGradient%20id='lg'%20x1='0'%20y1='0'%20x2='40'%20y2='40'%3E%3Cstop%20offset='0'%20stop-color='%238b7cf7'/%3E%3Cstop%20offset='1'%20stop-color='%2338cfe0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M20%203%20L34%2011%20V29%20L20%2037%20L6%2029%20V11%20Z'%20stroke='url(%23lg)'%20stroke-width='2.2'%20fill='rgba(139%2C124%2C247%2C.08)'/%3E%3Cpath%20d='M20%2011%20L27%2015%20V23%20L20%2027%20L13%2023%20V15%20Z'%20fill='url(%23lg)'%20opacity='.9'/%3E%3Ccircle%20cx='20'%20cy='19'%20r='2.6'%20fill='%230a0c12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grain"></div>
+
+<!-- ============ BOOT SPLASH ============ -->
+<div class="boot-splash" id="bootSplash"><div class="boot-ring"></div></div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div class="auth-screen preboot" id="authScreen">
+  <div class="auth-brand">
+    <div class="hero-orb"></div>
+    <div class="auth-brand-inner">
+      <div class="logo auth-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 40 40" fill="none">
+            <defs><linearGradient id="lg2" x1="0" y1="0" x2="40" y2="40"><stop offset="0" stop-color="#8b7cf7"/><stop offset="1" stop-color="#38cfe0"/></linearGradient></defs>
+            <path d="M20 3 L34 11 V29 L20 37 L6 29 V11 Z" stroke="url(#lg2)" stroke-width="2.2" fill="rgba(139,124,247,.08)"/>
+            <path class="pulse" d="M20 11 L27 15 V23 L20 27 L13 23 V15 Z" fill="url(#lg2)" opacity=".9"/>
+            <circle cx="20" cy="19" r="2.6" fill="#0a0c12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-name">Piece<em>Sync</em></div>
+          <div class="logo-sub">辅种工作台</div>
+        </div>
+      </div>
+      <h1 class="auth-headline">一份数据，<em>多站做种</em></h1>
+      <p class="auth-tagline">一份本地种子，在多个站点同时做种</p>
+      <div class="hash-chips">
+        <span class="hash-chip hc1 mono">pieces_hash: 9f2c…a41d</span>
+        <span class="hash-chip hc2 mono">ret: 0 · torrent_id: 123456</span>
+        <span class="hash-chip hc3 mono">429 → backoff 8s → 16s</span>
+      </div>
+      <ul class="auth-feats">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>内置 20+ 站点接口预设，只填 Passkey 即可</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>qBittorrent / Transmission</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>注入始终使用源种子目录 · 命中站点去重</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>查询与下载分队列限速 · 被限速自动退避</li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <form class="auth-card" id="authForm" autocomplete="off">
+      <div class="auth-badge" id="authBadge"><span class="dot on"></span>首次安装</div>
+      <h2 id="authTitle">创建管理员账户</h2>
+      <p class="auth-sub" id="authSub">这是本机首次运行 PieceSync，创建的管理员账户将拥有全部权限。</p>
+      <div class="field"><label class="f">用户名</label><input type="text" id="authUser" placeholder="2–24 位字母 / 数字 / 下划线或中文" maxlength="24"></div>
+      <div class="field"><label class="f">密码</label><input type="password" id="authPass" placeholder="至少 8 位" maxlength="64">
+        <div class="strength" id="strengthWrap"><i id="strengthBar"></i></div>
+        <div class="hint" id="strengthText">建议混合大小写、数字与符号</div>
+      </div>
+      <div class="field" id="authConfirmField"><label class="f">确认密码</label><input type="password" id="authPass2" placeholder="再次输入密码" maxlength="64"></div>
+      <div class="auth-error" id="authError"></div>
+      <label class="remember" id="rememberWrap"><input type="checkbox" id="authRemember" checked><span>记住此设备</span></label>
+      <button class="btn primary auth-submit" id="authSubmit" type="submit">创建账户并进入</button>
+      <div class="auth-foot" id="authFoot">账户与密码哈希保存在服务端 SQLite 数据库</div>
+    </form>
+  </div>
+</div>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 40 40" fill="none">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40"><stop offset="0" stop-color="#8b7cf7"/><stop offset="1" stop-color="#38cfe0"/></linearGradient></defs>
+          <path d="M20 3 L34 11 V29 L20 37 L6 29 V11 Z" stroke="url(#lg)" stroke-width="2.2" fill="rgba(139,124,247,.08)"/>
+          <path class="pulse" d="M20 11 L27 15 V23 L20 27 L13 23 V15 Z" fill="url(#lg)" opacity=".9"/>
+          <circle cx="20" cy="19" r="2.6" fill="#0a0c12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Piece<em>Sync</em></div>
+        <div class="logo-sub">辅种工作台</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        总览
+      </button>
+      <button class="nav-btn" data-page="sites">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+        站点配置 <span class="nav-badge" id="navSiteCount">3</span>
+      </button>
+      <button class="nav-btn" data-page="queues">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="15" r="3.4"/><path d="M19 13.6V15l1 1"/></svg>
+        限速队列 <span class="nav-badge" id="navQueueCount">0</span>
+      </button>
+      <button class="nav-btn" data-page="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/></svg>
+        辅种任务 <span class="nav-badge" id="navTaskCount">0</span>
+      </button>
+      <button class="nav-btn" data-page="clients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M12 7.5h5M12 16.5h5"/></svg>
+        下载器 <span class="nav-badge" id="navClientCount">2</span>
+      </button>
+      <button class="nav-btn" data-page="strategy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/></svg>
+        辅种策略
+      </button>
+      <button class="nav-btn" data-page="users" id="navUsers" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 15.2c2.3.3 4 1.9 4.5 4.3"/></svg>
+        用户管理 <span class="nav-badge" id="navUserCount">1</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div id="clientList"></div>
+      <div class="client-meta" style="padding:9px 4px 0;text-align:center;letter-spacing:.5px">按需短连接 · 无常驻轮询</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">总览</div>
+      </div>
+      <div class="topbar-crumb" id="topbarCrumb">pieces-hash cross-seeding</div>
+      <div class="topbar-right">
+        <div class="user-chip" id="userChip" title="账户菜单">
+          <span class="user-avatar" id="userAvatar">·</span>
+          <span class="user-name" id="userName">—</span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="user-menu" id="userMenu">
+            <div class="um-head"><b id="umName">—</b><span class="badge violet" id="umRole">管理员</span></div>
+            <button type="button" class="um-item" id="umUsers">用户管理</button>
+            <button type="button" class="um-item danger" id="logoutBtn">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ============ PAGE: DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="hero">
+          <div class="hero-orb"></div>
+          <h1>本地已有的数据，<em>在更多站点继续做种</em></h1>
+          <p>比对本地种子与各站点的 pieces-hash 指纹，命中后把种子注入下载器。查询与下载各走一条限速队列，被站点限速时自动退避。</p>
+          <div class="hero-tags">
+            <span class="badge green"><span class="dot on"></span>pieces-hash 指纹匹配</span>
+            <span class="badge cyan">双队列独立限速</span>
+            <span class="badge amber">动态退避保护</span>
+            <span class="badge magenta">自定义 API 映射</span>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="card stat-card">
+            <div class="stat-label"><span class="ic" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></span>本地种子</div>
+            <div class="stat-value" id="stLocal">0</div>
+            <div class="stat-delta" style="color:var(--muted)" id="stLocalDelta">暂无已连接下载器</div>
+            <svg class="stat-spark" width="76" height="26" viewBox="0 0 76 26"><polyline points="0,20 10,18 20,19 30,14 40,15 50,10 60,11 76,5" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label"><span class="ic" style="background:var(--cyan-soft);color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>已匹配辅种</div>
+            <div class="stat-value" id="stMatched">0</div>
+            <div class="stat-delta up" id="stMatchedDelta">▲ 今日 +<span id="stTodayHit">0</span></div>
+            <svg class="stat-spark" width="76" height="26" viewBox="0 0 76 26"><polyline points="0,22 10,20 20,16 30,17 40,12 50,9 60,10 76,4" fill="none" stroke="#38cfe0" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label"><span class="ic" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>新增做种体积</div>
+            <div class="stat-value" id="stVolume">0.00<small>TB</small></div>
+            <div class="stat-delta up">复用本地数据 100%</div>
+            <svg class="stat-spark" width="76" height="26" viewBox="0 0 76 26"><polyline points="0,21 10,19 20,20 30,15 40,13 50,14 60,8 76,6" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label"><span class="ic" style="background:var(--magenta-soft);color:var(--magenta)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg></span>限速退避次数</div>
+            <div class="stat-value" id="stThrottle">0</div>
+            <div class="stat-delta" style="color:var(--muted)" id="stThrottleSub">命中限速自动退避</div>
+            <svg class="stat-spark" width="76" height="26" viewBox="0 0 76 26"><polyline points="0,14 10,18 20,10 30,20 40,12 50,17 60,9 76,15" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+              实时辅种流水线
+              <span class="badge green" style="margin-left:auto" id="pipeStatus"><span class="dot on"></span>处理中</span>
+            </div>
+            <div class="pipeline">
+              <div class="pipe-node">
+                <div class="pipe-icon" style="color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+                <div class="pipe-name">本地种子库</div>
+                <div class="pipe-count"><b id="pipeLocal">0</b> 个种子</div>
+              </div>
+              <div class="pipe-link"><div class="rail"></div><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span></div>
+              <div class="pipe-node">
+                <div class="pipe-icon" style="color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 4H7a2 2 0 00-2 2v3c0 1-.5 2-2 2 1.5 0 2 1 2 2v3a2 2 0 002 2h3M14 4h3a2 2 0 012 2v3c0 1 .5 2 2 2-1.5 0-2 1-2 2v3a2 2 0 01-2 2h-3"/></svg></div>
+                <div class="pipe-name">哈希计算</div>
+                <div class="pipe-count"><b id="pipeHashing">0</b> 计算中</div>
+              </div>
+              <div class="pipe-link"><div class="rail"></div><span class="flow" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></span><span class="flow" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></span><span class="flow" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></span></div>
+              <div class="pipe-node">
+                <div class="pipe-icon" style="color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+                <div class="pipe-name">查询队列</div>
+                <div class="pipe-count"><b id="pipeQuery">0</b> 排队</div>
+              </div>
+              <div class="pipe-link"><div class="rail"></div><span class="flow" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></span><span class="flow" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></span><span class="flow" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></span></div>
+              <div class="pipe-node">
+                <div class="pipe-icon" style="color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+                <div class="pipe-name">下载队列</div>
+                <div class="pipe-count"><b id="pipeDl">0</b> 排队</div>
+              </div>
+              <div class="pipe-link"><div class="rail"></div><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span><span class="flow" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span></div>
+              <div class="pipe-node">
+                <div class="pipe-icon" style="color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22c5-2 8-6.5 8-12V5l-8-3-8 3v5c0 5.5 3 10 8 12z"/><path d="M9 12l2 2 4-4"/></svg></div>
+                <div class="pipe-name">注入做种</div>
+                <div class="pipe-count"><b id="pipeSeed">0</b> 做种中</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              实时动态
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+            站点命中统计
+            <span style="margin-left:auto;font-size:11px;color:var(--dim);font-weight:400">近 7 日 · 查询 → 命中</span>
+          </div>
+          <div id="hitBars"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: SITES ============ -->
+      <section class="page" id="page-sites">
+        <div class="section-head">
+          <div>
+            <h2>站点配置</h2>
+            <p>为每个站点填写 API 请求方式与响应字段路径，适配该站的 pieces-hash 查询接口。可从内置预设开始，再补齐 passkey 与接口细节。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="exportCfgBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>导出配置</button>
+            <button class="btn primary" id="addSiteBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>添加站点</button>
+          </div>
+        </div>
+        <div class="site-grid" id="siteGrid"></div>
+      </section>
+
+      <!-- ============ PAGE: QUEUES ============ -->
+      <section class="page" id="page-queues">
+        <div class="section-head">
+          <div>
+            <h2>限速队列</h2>
+            <p>pieces-hash 查询与种子下载是两条独立队列，分别设置令牌桶与退避参数。令牌桶：按「请求速率」匀速发放令牌，每次请求先取 1 个、取不到就排队等；桶的上限就是「突发容量」，允许短时间内连续发这么多请求。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn cyan" id="injectBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l7 7-7 7"/><path d="M12 4l7 7-7 7"/></svg>立即扫描</button>
+            <button class="btn danger" id="resetQueueBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>清空队列</button>
+          </div>
+        </div>
+
+        <div class="queue-grid">
+          <!-- hash query queue -->
+          <div class="card queue-card cyan" id="qcard-hash">
+            <div class="queue-head">
+              <div class="queue-ic" style="background:var(--cyan-soft);color:var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+              <div>
+                <div class="queue-title">pieces-hash 查询队列</div>
+                <div class="queue-sub">POST /v1/comp/pieces-hash</div>
+              </div>
+              <span class="badge cyan queue-status" id="qstatus-hash"><span class="dot on" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></span>正常</span>
+            </div>
+            <div class="queue-body">
+              <div class="backoff-banner" id="backoff-hash">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                触发动态限速 · 指数退避中<span class="mono" id="backoffTimer-hash">0s</span>
+              </div>
+              <div class="gauge-wrap">
+                <div class="gauge-meta"><span>令牌桶</span><b><span id="tokens-hash">0</span> / <span id="burstLabel-hash">10</span> tokens</b></div>
+                <div class="gauge"><div class="gauge-fill" id="gauge-hash" style="width:0%;background:linear-gradient(90deg,#0e7490,var(--cyan))"></div></div>
+              </div>
+              <div class="q-stats">
+                <div class="q-stat"><div class="k">已处理</div><div class="v" style="color:var(--cyan)" id="processed-hash">0</div></div>
+                <div class="q-stat"><div class="k">排队中</div><div class="v" id="waiting-hash">0</div></div>
+                <div class="q-stat"><div class="k">限速次数</div><div class="v" style="color:var(--red)" id="throttled-hash">0</div></div>
+                <div class="q-stat"><div class="k">命中率</div><div class="v" style="color:var(--green)" id="hitrate-hash">—</div></div>
+              </div>
+              <div class="slider-row"><span class="sl-label">请求速率</span><input type="range" id="rate-hash" min="5" max="120" step="5" value="30"><span class="sl-val" style="color:var(--cyan)" id="rateVal-hash">30/min</span></div>
+              <div class="slider-row"><span class="sl-label">并发上限</span><input type="range" id="conc-hash" min="1" max="8" step="1" value="2"><span class="sl-val" style="color:var(--cyan)" id="concVal-hash">2</span></div>
+              <div class="slider-row"><span class="sl-label">突发容量</span><input type="range" id="burst-hash" min="2" max="30" step="1" value="10"><span class="sl-val" style="color:var(--cyan)" id="burstVal-hash">10</span></div>
+              <div class="slider-row"><span class="sl-label">退避基数</span><input type="range" id="bbase-hash" min="2" max="30" step="1" value="5"><span class="sl-val" style="color:var(--cyan)" id="bbaseVal-hash">5s</span></div>
+              <div class="slider-row"><span class="sl-label">退避上限</span><input type="range" id="bmax-hash" min="10" max="300" step="10" value="120"><span class="sl-val" style="color:var(--cyan)" id="bmaxVal-hash">120s</span></div>
+              <div class="q-list-title" style="margin-top:6px"><span>站点独立限速</span><span class="mono" id="siteLimitMeta-hash">留空继承全局</span></div>
+              <div class="site-limits" id="siteLimits-hash"></div>
+              <div class="q-list-title"><span>等待队列</span><span class="mono" id="qlen-hash">0 items</span></div>
+              <div class="q-list" id="qlist-hash"></div>
+            </div>
+          </div>
+          <!-- download queue -->
+          <div class="card queue-card amber" id="qcard-dl">
+            <div class="queue-head">
+              <div class="queue-ic" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+              <div>
+                <div class="queue-title">种子下载队列</div>
+                <div class="queue-sub">GET /download.php?hash=…</div>
+              </div>
+              <span class="badge amber queue-status" id="qstatus-dl"><span class="dot on" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></span>正常</span>
+            </div>
+            <div class="queue-body">
+              <div class="backoff-banner" id="backoff-dl">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                触发动态限速 · 指数退避中<span class="mono" id="backoffTimer-dl">0s</span>
+              </div>
+              <div class="gauge-wrap">
+                <div class="gauge-meta"><span>令牌桶</span><b><span id="tokens-dl">0</span> / <span id="burstLabel-dl">6</span> tokens</b></div>
+                <div class="gauge"><div class="gauge-fill" id="gauge-dl" style="width:0%;background:linear-gradient(90deg,#92600a,var(--amber))"></div></div>
+              </div>
+              <div class="q-stats">
+                <div class="q-stat"><div class="k">已处理</div><div class="v" style="color:var(--amber)" id="processed-dl">0</div></div>
+                <div class="q-stat"><div class="k">排队中</div><div class="v" id="waiting-dl">0</div></div>
+                <div class="q-stat"><div class="k">限速次数</div><div class="v" style="color:var(--red)" id="throttled-dl">0</div></div>
+                <div class="q-stat"><div class="k">平均耗时</div><div class="v" style="color:var(--green)" id="avgdl-dl">1.8s</div></div>
+              </div>
+              <div class="slider-row"><span class="sl-label">请求速率</span><input type="range" id="rate-dl" min="2" max="60" step="2" value="12"><span class="sl-val" style="color:var(--amber)" id="rateVal-dl">12/min</span></div>
+              <div class="slider-row"><span class="sl-label">并发上限</span><input type="range" id="conc-dl" min="1" max="6" step="1" value="1"><span class="sl-val" style="color:var(--amber)" id="concVal-dl">1</span></div>
+              <div class="slider-row"><span class="sl-label">突发容量</span><input type="range" id="burst-dl" min="2" max="20" step="1" value="6"><span class="sl-val" style="color:var(--amber)" id="burstVal-dl">6</span></div>
+              <div class="slider-row"><span class="sl-label">退避基数</span><input type="range" id="bbase-dl" min="2" max="60" step="2" value="10"><span class="sl-val" style="color:var(--amber)" id="bbaseVal-dl">10s</span></div>
+              <div class="slider-row"><span class="sl-label">退避上限</span><input type="range" id="bmax-dl" min="20" max="600" step="20" value="300"><span class="sl-val" style="color:var(--amber)" id="bmaxVal-dl">300s</span></div>
+              <div class="q-list-title" style="margin-top:6px"><span>站点独立限速</span><span class="mono" id="siteLimitMeta-dl">留空继承全局</span></div>
+              <div class="site-limits" id="siteLimits-dl"></div>
+              <div class="q-list-title"><span>等待队列</span><span class="mono" id="qlen-dl">0 items</span></div>
+              <div class="q-list" id="qlist-dl"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-title" style="margin-bottom:8px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M3 17l5-6 4 3 6-8 3 4"/></svg>
+            队列吞吐监控
+            <div class="chart-legend">
+              <span><i style="background:var(--cyan)"></i>查询队列</span>
+              <span><i style="background:var(--amber)"></i>下载队列</span>
+              <span><i style="background:var(--red)"></i>限速事件</span>
+            </div>
+          </div>
+          <canvas id="throughputChart"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            限速与退避事件日志
+          </div>
+          <div class="event-log" id="eventLog"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: TASKS ============ -->
+      <section class="page" id="page-tasks">
+        <div class="section-head">
+          <div>
+            <h2>辅种任务</h2>
+            <p>扫描下载器中的种子，计算 pieces-hash 后向各站点查询；命中则下载种子文件并注入做种。点开任意任务可查看各阶段详情。</p>
+          </div>
+          <div class="head-actions">
+            <select id="scanSourceSel" style="width:210px" title="本次扫描的下载器来源">
+              <option value="">全部启用的下载器</option>
+            </select>
+            <button class="btn primary" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>立即扫描</button>
+          </div>
+        </div>
+        <div class="task-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="taskSearch" placeholder="搜索种子名称 / pieces-hash…">
+          </div>
+          <select id="taskClientSel" style="width:150px" title="按来源下载器过滤">
+            <option value="">全部下载器</option>
+          </select>
+          <div class="chip-row" id="statusChips">
+            <button class="chip active" data-status="all">全部</button>
+            <button class="chip" data-status="working">进行中</button>
+            <button class="chip" data-status="seeding">做种中</button>
+            <button class="chip" data-status="unmatched">未匹配</button>
+            <button class="chip" data-status="paused">已暂停</button>
+            <button class="chip" data-status="failed">失败</button>
+          </div>
+          <select id="taskSort" style="width:150px;margin-left:auto">
+            <option value="time">按创建时间</option>
+            <option value="size">按体积大小</option>
+            <option value="name">按名称</option>
+            <option value="status">按状态</option>
+          </select>
+        </div>
+        <div class="bulk-bar" id="bulkBar">
+          已选择 <span class="n" id="bulkCount">0</span> 项
+          <button class="btn sm" id="bulkRetry">批量重试</button>
+          <button class="btn sm danger" id="bulkDelete">批量删除</button>
+          <button class="btn sm" style="margin-left:auto" id="bulkCancel">取消选择</button>
+        </div>
+        <div class="task-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" id="checkAll"></th>
+                <th>种子名称</th>
+                <th>PIECES-HASH</th>
+                <th class="sortable" data-sort="size">体积 ⇅</th>
+                <th>匹配站点</th>
+                <th>来源</th>
+                <th>状态</th>
+                <th>进度</th>
+                <th style="width:90px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="taskTbody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="taskFootCount">共 0 条</span>
+          <span class="mono">pieces-hash = SHA1(拼接的 piece 哈希)</span>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: CLIENTS ============ -->
+      <section class="page" id="page-clients">
+        <div class="section-head">
+          <div>
+            <h2>下载器</h2>
+            <p>只在扫描和注入时连接下载器，不做常驻轮询；种子列表缓存复用，避免给已有数千种子的下载器增加负担。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn primary" id="addClientBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>添加下载器</button>
+          </div>
+        </div>
+        <div class="client-grid" id="clientGrid"></div>
+      </section>
+
+      <!-- ============ PAGE: STRATEGY ============ -->
+      <section class="page" id="page-strategy">
+        <div class="section-head">
+          <div>
+            <h2>辅种策略</h2>
+            <p>扫描、匹配、注入与通知的全局规则。改动不会自动保存，点击「保存」后写入配置。</p>
+          </div>
+          <div class="head-actions">
+            <span class="hint" id="strategySaveState" style="align-self:center;margin:0 4px"><span class="dot on"></span>已与服务端同步</span>
+            <button class="btn danger" id="resetStrategyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>恢复默认策略</button>
+            <button class="btn primary" id="saveStrategyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>保存</button>
+          </div>
+        </div>
+        <div class="strategy-grid">
+          <!-- scan -->
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>扫描计划</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">自动定时扫描</div><div class="tr-desc">按下方 cron 计划检查下载器新增种子（增量，见「下载器交互」）</div></div><label class="switch"><input type="checkbox" data-skey="autoScan"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">扫描计划</div><div class="tr-desc">下次触发：<span class="countdown" id="scanCountdown">--:--</span> · 五段式 cron（分 时 日 月 周）</div></div><input type="text" data-skey="scanCron" class="mono" id="scanCronInput" style="width:168px" placeholder="*/30 * * * *"></div>
+            <div class="hint" id="cronHint" style="margin:-6px 0 10px">例：*/30 * * * * 每 30 分钟 · 0 3 1 * * 每月 1 日 03:00</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">扫描来源下载器</div></div><select data-skey="sourceClient" id="sourceClientSel" style="width:170px"></select></div>
+            <div class="hint" style="margin:-4px 0 10px">qBittorrent 可通过 API 直接导出 .torrent（BT_backup 目录作兜底）；Transmission 必须在其设置里填写本机可读的 torrents 目录。两者都没有时扫描会自动跳过。</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">仅扫描 100% 完成的种子</div><div class="tr-desc">辅种必须完整持有数据，未完成的跳过</div></div><label class="switch"><input type="checkbox" data-skey="onlyComplete"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="slider-inline"><span class="sl-label">最小种子体积</span><input type="range" data-skey="minSize" min="0" max="50" step="1"><span class="sl-val" id="minSizeVal">5 GB</span></div>
+            <div class="field" style="margin-top:12px"><label class="f">排除关键词（每行一个，命中即跳过）</label><textarea data-skey="exclude" rows="3"></textarea></div>
+            <div class="field"><label class="f">限定分类（逗号分隔，留空 = 全部）</label><input type="text" data-skey="categories" placeholder="如 movies,tv"></div>
+          </div>
+          <!-- match -->
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>匹配策略</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">pieces-hash 精确匹配</div><div class="tr-desc">主策略 · 指纹一致即视为同一数据，始终启用</div></div><span class="badge green">主策略</span></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">单种子最多查询站点数</div><div class="tr-desc">命中一个即停止注入；取前 N 个启用的站点并发查询</div></div><div class="stepper" data-skey="maxSites" data-min="1" data-max="10" data-step="1"><button data-d="-1">−</button><span class="st-val"></span><button data-d="1">+</button></div></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">查询失败自动重试</div></div><label class="switch"><input type="checkbox" data-skey="autoRetry"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">失败重试次数</div></div><div class="stepper" data-skey="retryCount" data-min="1" data-max="5" data-step="1"><button data-d="-1">−</button><span class="st-val"></span><button data-d="1">+</button></div></div>
+          </div>
+          <!-- inject -->
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>注入与数据复用</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">数据校验模式</div><div class="tr-desc">跳过校验最快；完整校验最稳但占用磁盘 IO</div></div><select data-skey="verifyMode" style="width:150px"><option value="skip">跳过校验</option><option value="fast">快速校验</option><option value="full">完整校验</option></select></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">注入后暂停</div><div class="tr-desc">先暂停入列，人工确认后再开始做种</div></div><label class="switch"><input type="checkbox" data-skey="addPaused"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="field" style="margin-top:12px"><label class="f">分类命名模板</label><input type="text" data-skey="categoryTpl" class="mono"><div class="hint">注入时设置下载器分类；留空 = 不设置。变量：{site} 站点名 · {date} 日期</div></div>
+            <div class="field"><label class="f">标签模板</label><input type="text" data-skey="tagTpl" class="mono"><div class="hint">逗号分隔多个标签；留空 = 不设置。变量：{site} 站点名 · {date} 日期</div></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">注入路径</div><div class="tr-desc">辅种始终注入源种子的数据目录，不新建下载路径；跨主机场景在下载器设置中配置 pathFrom → pathTo 重映射</div></div><span class="badge gray">跟随源目录</span></div>
+          </div>
+          <!-- notify -->
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>通知</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">Telegram</div></div><label class="switch"><input type="checkbox" data-skey="notify.telegram"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="field"><input type="text" data-skey="notify.telegramToken" class="mono" placeholder="Bot Token / Chat ID"></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">Bark</div></div><label class="switch"><input type="checkbox" data-skey="notify.bark"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="field"><input type="text" data-skey="notify.barkKey" class="mono" placeholder="Bark Key"></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">Webhook</div></div><label class="switch"><input type="checkbox" data-skey="notify.webhook"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="field"><input type="text" data-skey="notify.webhookUrl" class="mono" placeholder="https://…"></div>
+            <label class="f" style="margin-top:6px">触发事件</label>
+            <div class="chip-row" style="margin-bottom:12px">
+              <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.hit" style="margin-right:5px">命中</label>
+              <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.done" style="margin-right:5px">注入完成</label>
+              <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.fail" style="margin-right:5px">失败</label>
+              <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.throttle" style="margin-right:5px">限速退避</label>
+              <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.scan" style="margin-right:5px">扫描完成</label>
+            </div>
+            <button class="btn cyan sm" id="testNotifyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>发送测试通知</button>
+          </div>
+          <!-- security -->
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>安全与维护</div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">Passkey 脱敏显示</div><div class="tr-desc">界面与日志中掩码处理，导出配置仍含原文</div></div><label class="switch"><input type="checkbox" data-skey="maskKeys"><span class="track"></span><span class="knob"></span></label></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">站点请求超时（秒）</div></div><div class="stepper" data-skey="timeout" data-min="5" data-max="60" data-step="1"><button data-d="-1">−</button><span class="st-val"></span><button data-d="1">+</button></div></div>
+            <div class="toggle-row"><div class="tr-text"><div class="tr-name">配置结构</div><div class="tr-desc">导出 JSON 与 Go 后端 config 结构一一对应：sites / clients / queues / strategy</div></div><span class="badge cyan mono">v1</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: USERS ============ -->
+      <section class="page" id="page-users">
+        <div class="section-head">
+          <div>
+            <h2>用户管理</h2>
+            <p>管理可登录的账户与角色，并查看登录记录。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn primary" id="addUserBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>添加用户</button>
+          </div>
+        </div>
+        <div class="users-layout">
+          <div class="card users-card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 15.2c2.3.3 4 1.9 4.5 4.3"/></svg>账户列表 <span class="badge cyan" id="userCountBadge">1 个账户</span></div>
+            <div class="users-table-wrap">
+              <table class="task-table users-table">
+                <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>创建时间</th><th>最后登录</th><th style="text-align:right">操作</th></tr></thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
+            </div>
+            <div class="hint" style="margin-top:12px">密码以 bcrypt 哈希存储于本地 SQLite，不保存明文 · 不能禁用或删除当前登录的管理员账户</div>
+          </div>
+          <div class="users-side">
+            <div class="card" id="meCard"></div>
+            <div class="card">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>角色权限</div>
+              <div class="role-matrix">
+                <div class="rm-row rm-head"><span>权限</span><span>管理员</span><span>操作员</span><span>只读</span></div>
+                <div class="rm-row"><span>查看总览 / 任务 / 队列</span><span class="rm-yes">✓</span><span class="rm-yes">✓</span><span class="rm-yes">✓</span></div>
+                <div class="rm-row"><span>站点 / 下载器 / 策略配置</span><span class="rm-yes">✓</span><span class="rm-yes">✓</span><span class="rm-no">✗</span></div>
+                <div class="rm-row"><span>执行辅种 / 删除 / 重试</span><span class="rm-yes">✓</span><span class="rm-yes">✓</span><span class="rm-no">✗</span></div>
+                <div class="rm-row"><span>用户管理</span><span class="rm-yes">✓</span><span class="rm-no">✗</span><span class="rm-no">✗</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>登录审计</div>
+              <div class="audit-list" id="auditList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SITE EDITOR DRAWER ============ -->
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="siteDrawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="siteDrawerTitle">添加站点</h3>
+      <div class="sub">按目标站点的 API 规范填写请求与响应映射</div>
+    </div>
+    <button class="drawer-close" data-close>✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-sec" id="presetSec">
+      <div class="form-sec-title">快速添加</div>
+      <div class="field"><label class="f">接口类型</label>
+        <select id="fMode">
+          <option value="nexus">标准 PT 站（NexusPHP，绝大多数站点）</option>
+          <option value="hdwing">HDWing</option>
+          <option value="custom">自定义 API（高级）</option>
+        </select>
+      </div>
+      <div class="field" id="presetField"><label class="f">选择站点</label><select id="presetSel"><option value="">— 选择站点，自动填入接口地址 —</option></select></div>
+      <div class="hint" id="presetHint">选择站点后只需填 Passkey 即可。列表外的 NexusPHP 站点可手动填写接口地址（一般为 https://域名/api/pieces-hash）。</div>
+    </div>
+    <div class="form-sec">
+      <div class="form-sec-title">基本信息</div>
+      <div class="form-2col">
+        <div class="field"><label class="f">站点名称 *</label><input type="text" id="fName" placeholder="如 HDTime"></div>
+        <div class="field"><label class="f">标识颜色</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="color" id="fColor" value="#38cfe0" style="width:46px;height:38px;padding:3px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);cursor:pointer">
+            <label class="switch" style="margin-left:auto"><input type="checkbox" id="fEnabled" checked><span class="track"></span><span class="knob"></span></label>
+            <span style="font-size:12px;color:var(--muted)">启用</span>
+          </div>
+        </div>
+      </div>
+      <div class="field"><label class="f">Passkey / Token *</label><input type="password" id="fToken" class="mono" placeholder="在站点控制面板获取，仅本地保存"></div>
+      <div class="field"><label class="f">API 地址 *</label><input type="text" id="fUrl" class="mono" placeholder="https://域名/api/pieces-hash（选择站点会自动填入）"></div>
+    </div>
+
+    <div class="form-sec" id="advancedSec">
+      <div class="form-sec-title">高级：请求与响应规范 <span class="badge gray" style="margin-left:6px">一般无需修改</span></div>
+      <div class="hint" style="margin-bottom:12px">标准 PT 站与 HDWing 已内置协议，以下字段仅在「自定义 API」模式下生效。</div>
+      <div class="form-sec" style="padding:0;border:none;box-shadow:none">
+      <div class="form-sec-title">请求规范</div>
+      <div class="form-2col">
+        <div class="field"><label class="f">请求方法</label>
+          <select id="fMethod"><option>POST</option><option>GET</option></select>
+        </div>
+        <div class="field"><label class="f">鉴权方式</label>
+          <select id="fAuth">
+            <option value="bearer">Bearer Token</option>
+            <option value="cookie">Cookie</option>
+            <option value="header">自定义 Header</option>
+            <option value="query">URL 参数 (passkey)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-2col">
+        <div class="field" id="headerNameField"><label class="f">Header 名称</label><input type="text" id="fHeaderName" class="mono" placeholder="x-passkey"></div>
+      </div>
+      <div class="field">
+        <label class="f">请求体模板（JSON，使用变量占位符）</label>
+        <textarea id="fBody" rows="3">{"pieces_hash":"{pieces_hash}","return_download_url":true}</textarea>
+        <div class="var-chips">
+          <span class="var-chip" data-var="{pieces_hash}">{pieces_hash}</span>
+          <span class="var-chip" data-var="{torrent_id}">{torrent_id}</span>
+          <span class="var-chip" data-var="{passkey}">{passkey}</span>
+        </div>
+        <div class="hint">运行时自动替换为实际值；GET 请求可留空。</div>
+      </div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">PT 站点适配</div>
+      <div class="form-2col">
+        <div class="field"><label class="f">网络代理</label>
+          <select id="fProxy"><option value="direct">直连</option><option value="http">HTTP 代理</option><option value="socks5">SOCKS5 代理</option></select>
+        </div>
+        <div class="field"><label class="f">请求超时（秒）</label><input type="number" id="fTimeout" value="15" min="3" max="120"></div>
+      </div>
+      <div class="field" id="proxyAddrField" style="display:none"><label class="f">代理地址</label><input type="text" id="fProxyAddr" class="mono" placeholder="http://127.0.0.1:7890 或 socks5://…"></div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">响应映射</div>
+      <div class="field">
+        <label class="f">API 返回样例（粘贴真实返回，实时验证映射）</label>
+        <textarea id="fSample" rows="8"></textarea>
+      </div>
+      <div class="form-2col">
+        <div class="field"><label class="f">成功判定字段路径</label><input type="text" id="fOkField" class="mono" value="ret" placeholder="ret"></div>
+        <div class="field"><label class="f">成功值</label><input type="text" id="fOkValue" class="mono" value="0" placeholder="0"></div>
+      </div>
+      <div class="field"><label class="f">数据节点路径（可留空 = 根节点）</label><input type="text" id="fDataPath" class="mono" value="data.DATA" placeholder="data.DATA"></div>
+      <div class="form-2col">
+        <div class="field"><label class="f">torrent_id 字段</label><input type="text" id="fIdField" class="mono" value="torrent_id"></div>
+        <div class="field"><label class="f">download_url 字段</label><input type="text" id="fUrlField" class="mono" value="download_url"></div>
+      </div>
+      <div class="map-result" id="mapResult"></div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">动态限速识别</div>
+      <div class="form-2col">
+        <div class="field"><label class="f">限速 HTTP 状态码</label><input type="text" id="fThrottleHttp" class="mono" value="429" placeholder="429"></div>
+        <div class="field"><label class="f">限速关键词（逗号分隔）</label><input type="text" id="fThrottleKw" value="限速,频繁,limit" placeholder="msg 中出现即退避"></div>
+      </div>
+      <div class="hint">命中任一条件即进入该站点所属队列的指数退避，退避参数在「限速队列」页调整。</div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title">请求预览</div>
+      <div class="code-preview" id="curlPreview"></div>
+      <button class="btn cyan" style="margin-top:12px" id="testReqBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>
+        用样例响应测试映射
+      </button>
+    </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" data-close>取消</button>
+    <button class="btn primary" id="saveSiteBtn">保存站点</button>
+  </div>
+</div>
+
+<!-- ============ TASK DETAIL DRAWER ============ -->
+<div class="drawer" id="taskDrawer">
+  <div class="drawer-head">
+    <div>
+      <h3>任务详情</h3>
+      <div class="sub" id="tdSub">pieces-hash cross-seed</div>
+    </div>
+    <button class="drawer-close" data-close>✕</button>
+  </div>
+  <div class="drawer-body" id="taskDetailBody"></div>
+  <div class="drawer-foot">
+    <button class="btn danger" id="tdDelete">删除任务</button>
+    <button class="btn primary" id="tdResume" style="display:none">启动做种</button>
+    <button class="btn amber" id="tdRetry">重新匹配</button>
+    <button class="btn" data-close>关闭</button>
+  </div>
+</div>
+
+<!-- ============ CLIENT EDITOR DRAWER ============ -->
+<div class="drawer" id="clientDrawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="clientDrawerTitle">添加下载器</h3>
+      <div class="sub">按需短连接 · 注入行为按下载器独立配置</div>
+    </div>
+    <button class="drawer-close" data-close>✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-sec">
+      <div class="form-sec-title">基本信息</div>
+      <div class="form-2col">
+        <div class="field"><label class="f">名称 *</label><input type="text" id="cName" placeholder="如 qBittorrent · 主力"></div>
+        <div class="field"><label class="f">类型</label>
+          <select id="cType"><option>qBittorrent</option><option>Transmission</option><option>Deluge</option><option>uTorrent</option></select>
+        </div>
+      </div>
+      <div class="field"><label class="f">API 地址 *</label><input type="text" id="cUrl" class="mono" placeholder="http://192.168.1.10:8080"></div>
+      <div class="field" id="cTorrentsDirWrap">
+        <label class="f">种子文件目录（本机可读路径）</label>
+        <input type="text" id="cTorrentsDir" class="mono">
+        <div class="hint" id="cTorrentsDirHint"></div>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:10px">
+        <label class="switch"><input type="checkbox" id="cEnabled" checked><span class="track"></span><span class="knob"></span></label>
+        <span style="font-size:12.5px;color:var(--muted)">启用此下载器</span>
+      </div>
+      <div class="form-2col">
+        <div class="field"><label class="f" id="cUserLabel">用户名</label><input type="text" id="cUser" class="mono"></div>
+        <div class="field"><label class="f" id="cPassLabel">密码</label><input type="password" id="cPass" class="mono"></div>
+      </div>
+      <button class="btn cyan" id="testConnBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>测试连接</button>
+      <div class="conn-result" id="connResult"></div>
+    </div>
+    <div class="form-sec">
+      <div class="form-sec-title">注入行为</div>
+      <div class="warn-banner" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span>辅种不下载数据：注入路径始终使用<b>源种子的内容目录</b>。仅当下载器与数据不在同一主机 / 挂载点时，才需要前缀替换。</span></div>
+      <div class="form-2col">
+        <div class="field"><label class="f">源路径前缀（留空 = 不替换）</label><input type="text" id="cPathFrom" class="mono" placeholder="/data/downloads"></div>
+        <div class="field"><label class="f">下载器路径前缀</label><input type="text" id="cPathTo" class="mono" placeholder="/volume1/downloads"></div>
+      </div>
+      <div class="toggle-row"><div class="tr-text"><div class="tr-name">跳过哈希校验</div><div class="tr-desc">辅种复用本地数据，跳过全量校验直接做种（推荐）</div></div><label class="switch"><input type="checkbox" id="cSkipCheck" checked><span class="track"></span><span class="knob"></span></label></div>
+      <div class="toggle-row"><div class="tr-text"><div class="tr-name">添加时暂停</div><div class="tr-desc">注入后先暂停，等待手动启动</div></div><label class="switch"><input type="checkbox" id="cPaused"><span class="track"></span><span class="knob"></span></label></div>
+      <div class="toggle-row"><div class="tr-text"><div class="tr-name">自动 TMM</div><div class="tr-desc">按分类自动管理保存路径（qBittorrent）</div></div><label class="switch"><input type="checkbox" id="cAutoTMM" checked><span class="track"></span><span class="knob"></span></label></div>
+      <div class="toggle-row"><div class="tr-text"><div class="tr-name">顺序下载</div><div class="tr-desc">部分站点不建议顺序下载，保持关闭</div></div><label class="switch"><input type="checkbox" id="cSequential"><span class="track"></span><span class="knob"></span></label></div>
+      <div class="field" style="margin-top:12px"><label class="f">辅种上传限速（KiB/s，0 = 不限）</label><input type="number" id="cUpLimit" min="0" step="100" value="0"></div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" data-close>取消</button>
+    <button class="btn primary" id="saveClientBtn">保存下载器</button>
+  </div>
+</div>
+
+<!-- ============ USER EDITOR DRAWER ============ -->
+<div class="drawer" id="userDrawer">
+  <div class="drawer-head">
+    <div>
+      <h3 id="userDrawerTitle">添加用户</h3>
+      <div class="sub" id="userDrawerSub">新账户可登录工作台，并按角色获得相应权限</div>
+    </div>
+    <button class="drawer-close" data-close>✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-sec">
+      <div class="form-sec-title">账户信息</div>
+      <div class="field"><label class="f">用户名 *</label><input type="text" id="uName" maxlength="24" placeholder="2–24 位字母 / 数字 / 下划线或中文"></div>
+      <div class="field"><label class="f" id="uPassLabel">密码 *</label><input type="password" id="uPass" maxlength="64" placeholder="至少 8 位">
+        <div class="hint">密码以 bcrypt 哈希存储于服务端 SQLite，不保存明文</div>
+      </div>
+      <div class="field" id="uRoleField"><label class="f">角色</label>
+        <select id="uRole"><option value="admin">管理员 · 全部权限</option><option value="operator" selected>操作员 · 管理配置与任务</option><option value="viewer">只读 · 仅查看</option></select>
+      </div>
+      <div class="toggle-row" id="uActiveRow"><div class="tr-text"><div class="tr-name">启用账户</div><div class="tr-desc">禁用后该用户无法登录</div></div><label class="switch"><input type="checkbox" id="uActive" checked><span class="track"></span><span class="knob"></span></label></div>
+      <div class="auth-error" id="userError"></div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" data-close>取消</button>
+    <button class="btn primary" id="saveUserBtn">保存用户</button>
+  </div>
+</div>
+
+<div class="toast-zone" id="toastZone"></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const fmt=n=>(+n||0).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getPath(obj,path){
+  if(!path||!path.trim())return obj;
+  return path.trim().split('.').reduce((o,k)=>(o==null?undefined:o[k]),obj);
+}
+/* ================= seed data ================= */
+const SAMPLE_RESP=`{
+  "ret": 0,
+  "msg": "torrent.querybypieceshash",
+  "data": {
+    "DATA": {
+      "torrent_id": 123456,
+      "download_url": "https://hdwing.org/download.php?hash=abc.123&uid=456789"
+    }
+  },
+  "time": 1733990400,
+  "rid": "a1b2c3d4"
+}`;
+let sites=[];
+let clients=[];
+let users=[];
+let audit=[];
+let currentUser=null;
+/* ================= api ================= */
+async function api(path,opts){
+  opts=opts||{};
+  const init={method:opts.method||'GET',credentials:'same-origin',headers:{}};
+  if(opts.body!==undefined){init.headers['Content-Type']='application/json';init.body=JSON.stringify(opts.body);}
+  const r=await fetch(path,init);
+  let data=null;
+  try{data=await r.json();}catch(e){}
+  if(!r.ok)throw new Error((data&&data.error)||('请求失败 HTTP '+r.status));
+  return data;
+}
+const hm=t=>{const d=new Date(t*1000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');};
+const STRATEGY_DEFAULT={
+  autoScan:true,scanCron:'*/30 * * * *',sourceClient:'',onlyComplete:true,minSize:5,
+  exclude:'sample\ntrailer\ntc\ncam',categories:'',
+  maxSites:3,autoRetry:true,retryCount:3,
+  verifyMode:'skip',addPaused:false,categoryTpl:'CrossSeed-{site}',tagTpl:'piecesync,{site}',
+  notify:{telegram:false,bark:false,webhook:false,telegramToken:'',barkKey:'',webhookUrl:''},
+  notifyEvents:{hit:true,done:true,fail:true,throttle:false,scan:true},
+  maskKeys:true,logDays:30,timeout:15,
+};
+const strategy=JSON.parse(JSON.stringify(STRATEGY_DEFAULT));
+let lastSync=0,nextScanAt=0,strategyDirty=false,queuesBooted=false;
+function activeClient(){return clients.find(c=>c.enabled&&c.connected);}
+function setPath(obj,path,val){
+  const ks=path.split('.');let o=obj;
+  for(let i=0;i<ks.length-1;i++)o=o[ks[i]];
+  o[ks[ks.length-1]]=val;
+}
+const STATUS={
+  hashing:{label:'计算哈希',cls:'magenta',color:'var(--magenta)'},
+  querying:{label:'站点查询',cls:'cyan',color:'var(--cyan)'},
+  matched:{label:'已匹配',cls:'cyan',color:'var(--cyan)'},
+  downloading:{label:'下载种子',cls:'amber',color:'var(--amber)'},
+  seeding:{label:'做种中',cls:'green',color:'var(--green)'},
+  unmatched:{label:'未匹配',cls:'gray',color:'var(--dim)'},
+  paused:{label:'暂停待启',cls:'gray',color:'var(--muted)'},
+  failed:{label:'失败',cls:'red',color:'var(--red)'},
+};
+let tasks=[];
+/* ================= state ================= */
+const state={
+  running:false,page:'dashboard',
+  hashQ:[],dlQ:[],
+  queues:{
+    hash:{rate:60,conc:4,burst:10,bbase:10,bmax:300,tokens:0,backoff:0,strikes:0,processed:0,throttled:0,hits:0,miss:0,waiting:0},
+    dl:{rate:20,conc:2,burst:5,bbase:20,bmax:600,tokens:0,backoff:0,strikes:0,processed:0,throttled:0,hits:0,miss:0,waiting:0},
+  },
+  series:{hash:Array(60).fill(0),dl:Array(60).fill(0),events:Array(60).fill(0)},
+  stats:{matched:0,todayHit:0,volume:0,throttle:0,local:0},
+  events:[],activity:[],
+  filter:'all',search:'',sort:'time',selected:new Set(),siteQueues:[],clientFilter:'',
+  editingSite:null,detailTask:null,removedBuffer:null,
+};
+/* ================= toast ================= */
+function toast(msg,undoFn){
+  const zone=$('#toastZone');
+  const el=document.createElement('div');el.className='toast';
+  el.innerHTML='<span>'+msg+'</span>';
+  if(undoFn){
+    const b=document.createElement('button');b.className='undo-btn';b.textContent='撤销';
+    b.onclick=()=>{undoFn();kill();};el.appendChild(b);
+  }
+  zone.appendChild(el);
+  const kill=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);};
+  setTimeout(kill,undoFn?6000:3200);
+}
+/* ================= events & activity ================= */
+let activityHtml='',eventLogHtml='';
+function renderActivity(){
+  const html=state.activity.map(a=>
+    `<div class="act-item"><span class="act-time">${a.t}</span><span class="act-dot" style="background:${a.color};box-shadow:0 0 6px ${a.color}"></span><span class="act-text">${a.html}</span></div>`).join('')
+    ||'<div class="q-empty">暂无动态</div>';
+  if(html===activityHtml)return;
+  activityHtml=html;
+  $('#activityList').innerHTML=html;
+}
+function renderEventLog(){
+  const colors={throttle:'var(--red)',recover:'var(--green)',info:'var(--cyan)',done:'var(--amber)'};
+  const html=state.events.map(e=>
+    `<div class="act-item"><span class="act-time">${e.t}</span><span class="act-dot" style="background:${colors[e.type]||'var(--dim)'}"></span><span class="act-text"><b>[${e.q==='hash'?'查询队列':'下载队列'}]</b> ${esc(e.msg)}</span></div>`).join('')
+    ||'<div class="q-empty">暂无限速事件 · 队列运行平稳</div>';
+  if(html===eventLogHtml)return;
+  eventLogHtml=html;
+  $('#eventLog').innerHTML=html;
+}
+/* ================= server sync ================= */
+function findTask(id){return tasks.find(t=>t.id===id);}
+function enabledSites(){return sites.filter(s=>s.enabled);}
+function applyRunningUI(){
+  document.body.classList.toggle('engine-paused',!state.running);
+  const ps=$('#pipeStatus');
+  if(ps){
+    ps.className='badge '+(state.running?'green':'amber');
+    ps.innerHTML=state.running?'<span class="dot on"></span>处理中':'<span class="dot warn"></span>已暂停';
+  }
+}
+const QUEUE_RUNTIME=['tokens','tokenSum','burstSum','backoff','strikes','processed','throttled','hits','miss','waiting'];
+function hydrate(d){
+  sites=d.sites||[];
+  clients=d.clients||[];
+  tasks=(d.tasks||[]).map(t=>Object.assign({},t,{created:(t.created||0)*1000,updated:(t.updated||0)*1000}));
+  if(!strategyDirty&&d.strategy){
+    Object.keys(strategy).forEach(k=>delete strategy[k]);
+    Object.assign(strategy,JSON.parse(JSON.stringify(STRATEGY_DEFAULT)),d.strategy);
+  }
+  if(!queuesBooted){
+    ['hash','dl'].forEach(k=>{
+      const q=d.queues&&d.queues[k];if(!q)return;
+      state.queues[k]=Object.assign({},state.queues[k],q);
+    });
+    syncQueueSliders();
+  }else{
+    ['hash','dl'].forEach(k=>{
+      const q=d.queues&&d.queues[k];if(!q)return;
+      QUEUE_RUNTIME.forEach(f=>{if(f in q)state.queues[k][f]=q[f];});
+    });
+  }
+  queuesBooted=true;
+  if(!strategyDirty&&state.page==='strategy'&&!document.activeElement.closest('#page-strategy'))syncStrategyControls();
+  state.running=!!d.running;
+  state.hashQ=d.hashQ||[];state.dlQ=d.dlQ||[];
+  if(Array.isArray(d.siteQueues))state.siteQueues=d.siteQueues;
+  if(d.series&&Array.isArray(d.series.hash))state.series=d.series;
+  if(d.stats)Object.assign(state.stats,d.stats);
+  if(typeof d.throttledTotal==='number')state.stats.throttle=d.throttledTotal;
+  state.events=(d.events||[]).map(e=>({t:hm(e.t),q:e.q,msg:e.msg,type:e.type}));
+  state.activity=(d.activity||[]).map(a=>({t:hm(a.t),html:a.html,color:a.color}));
+  nextScanAt=d.nextScanAt||0;lastSync=d.lastSync||0;
+  if(Array.isArray(d.users))users=d.users.map(u=>Object.assign({},u,{created:(u.created||0)*1000,lastLogin:u.lastLogin?u.lastLogin*1000:0}));
+  if(Array.isArray(d.audit))audit=d.audit.map(a=>({t:(a.t||0)*1000,user:a.user,action:a.action}));
+  if(d.me)currentUser=Object.assign({},currentUser,d.me,{created:(d.me.created||0)*1000,lastLogin:d.me.lastLogin?d.me.lastLogin*1000:0});
+  if(currentUser){
+    const chip=$('#userName');if(chip)chip.textContent=currentUser.name;
+    const av=$('#userAvatar');if(av)av.textContent=(currentUser.name||'?').slice(0,1);
+    document.body.dataset.role=currentUser.role;
+    const rl=$('#umRole');
+    if(rl){rl.textContent=ROLE_LABEL[currentUser.role]||currentUser.role;rl.className='badge '+(ROLE_CLS[currentUser.role]||'gray');}
+    const nu=$('#navUsers'),uu=$('#umUsers');
+    if(nu)nu.style.display=currentUser.role==='admin'?'':'none';
+    if(uu)uu.style.display=currentUser.role==='admin'?'':'none';
+  }
+}
+let syncBusy=false;
+async function syncState(){
+  if(syncBusy)return;syncBusy=true;
+  try{
+    const d=await api('/api/state');
+    hydrate(d);
+    applyRunningUI();
+    updateDynamic();
+    renderActivity();renderEventLog();
+    if(state.page==='sites'&&sitesSig()!==lastSitesSig){lastSitesSig=sitesSig();renderSites();}
+    if(state.page==='clients'&&clientsSig()!==lastClientsSig){lastClientsSig=clientsSig();renderClients();}
+    if(state.page==='users'&&usersSig()!==lastUsersSig){lastUsersSig=usersSig();renderUsers();}
+  }catch(e){
+    if(/会话|未登录|登录/.test(e.message))setTimeout(()=>location.reload(),600);
+  }finally{syncBusy=false;}
+}
+async function refreshUI(){
+  await syncState();
+  if(state.page==='sites'){lastSitesSig=sitesSig();renderSites();}
+  else if(state.page==='clients'){lastClientsSig=clientsSig();renderClients();}
+  else if(state.page==='users'){lastUsersSig=usersSig();renderUsers();}
+  updateDynamic();
+}
+function errToast(e){toast(esc(e&&e.message?e.message:String(e)));}
+/* ================= dynamic UI updates ================= */
+let clientSig='',queueSig={hash:'',dl:''},queueStatusSig={hash:'',dl:''},taskSig='',siteSig='';
+let lastSitesSig='',lastClientsSig='',lastUsersSig='';
+const sitesSig=()=>sites.map(s=>s.id+s.name+s.enabled+s.color+s.url+(s.stats?s.stats.req+':'+s.stats.hit+':'+s.stats.throttled:'')).join('|');
+const clientsSig=()=>clients.map(c=>c.id+c.name+c.enabled+c.connected+c.url+c.version+c.latency+(c.stats?c.stats.total:0)+(c.torrentsDir||'')).join('|');
+const usersSig=()=>users.map(u=>u.id+u.role+u.active+u.lastLogin).join('|');
+function renderQList(k,list){
+  const ql=$('#qlist-'+k);
+  ql.innerHTML=list.slice(0,8).map((it,i)=>{
+    const t=findTask(it.taskId),s=sites.find(x=>x.id===it.site);
+    return `<div class="q-item"><span class="q-pos">#${i+1}</span><span class="q-name">${t?esc(t.name):'—'}</span><span class="q-site" style="color:${s?s.color:'var(--dim)'}">${s?esc(s.name):''}</span></div>`;
+  }).join('')+(list.length>8?`<div class="q-item" style="justify-content:center;color:var(--dim)">… 另有 ${list.length-8} 项等待</div>`:'')
+  ||'<div class="q-empty">队列空闲 · 等待任务</div>';
+}
+function updateProgressBars(){
+  $$('#taskTbody tr[data-id]').forEach(tr=>{
+    const t=findTask(+tr.dataset.id);
+    if(t&&(t.status==='hashing'||t.status==='downloading')){
+      const bar=tr.querySelector('.progress i');
+      if(bar)bar.style.width=Math.min(100,t.progress)+'%';
+    }
+  });
+}
+function updateDynamic(){
+  /* nav badges */
+  $('#navQueueCount').textContent=state.hashQ.length+state.dlQ.length;
+  $('#navTaskCount').textContent=tasks.length;
+  $('#navSiteCount').textContent=sites.length;
+  $('#navClientCount').textContent=clients.length;
+  /* dashboard */
+  $('#stMatched').textContent=fmt(state.stats.matched);
+  $('#stTodayHit').textContent=state.stats.todayHit;
+  $('#stVolume').innerHTML=state.stats.volume.toFixed(2)+'<small>TB</small>';
+  $('#stThrottle').textContent=state.stats.throttle;
+  const stl=$('#stLocal');
+  if(stl)stl.textContent=fmt(state.stats.local||0);
+  const conn=clients.filter(c=>c.enabled&&c.connected).length;
+  const sld=$('#stLocalDelta');
+  if(sld)sld.textContent=conn?(conn+' 个下载器已连接'):'暂无已连接下载器';
+  const pl=$('#pipeLocal');
+  if(pl)pl.textContent=fmt(state.stats.local||0);
+  $('#pipeHashing').textContent=tasks.filter(t=>t.status==='hashing').length;
+  $('#pipeQuery').textContent=state.hashQ.length;
+  $('#pipeDl').textContent=state.dlQ.length;
+  $('#pipeSeed').textContent=tasks.filter(t=>t.status==='seeding').length;
+  /* sidebar: re-render only when enabled/connected set changes */
+  const csig=clients.map(c=>c.id+(c.enabled?1:0)+(c.connected?1:0)).join('|')+'|'+(lastSync?Math.floor(lastSync/60000):0);
+  if(csig!==clientSig){clientSig=csig;renderClientSidebar();}
+  rebuildScanSourceOptions();rebuildTaskClientOptions();
+  /* queues */
+  ['hash','dl'].forEach(k=>{
+    const q=state.queues[k],list=k==='hash'?state.hashQ:state.dlQ;
+    const tok=q.tokenSum??q.tokens,burst=q.burstSum??q.burst;
+    $('#tokens-'+k).textContent=Math.floor(tok);
+    $('#burstLabel-'+k).textContent=burst;
+    $('#gauge-'+k).style.width=(burst?tok/burst*100:0)+'%';
+    $('#processed-'+k).textContent=fmt(q.processed);
+    $('#waiting-'+k).textContent=list.length;
+    $('#throttled-'+k).textContent=q.throttled;
+    $('#qlen-'+k).textContent=list.length+' items';
+    const statusKey=q.backoff>0?'b':(k==='dl'&&!activeClient()?'n':(state.running?'r':'p'));
+    if(statusKey!==queueStatusSig[k]){
+      queueStatusSig[k]=statusKey;
+      const statusEl=$('#qstatus-'+k),banner=$('#backoff-'+k);
+      if(statusKey==='b'){
+        statusEl.className='badge red queue-status';
+        statusEl.innerHTML='<span class="dot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></span>退避中';
+        banner.classList.add('show');
+      }else{
+        banner.classList.remove('show');
+        if(statusKey==='n'){
+          statusEl.className='badge red queue-status';
+          statusEl.innerHTML='<span class="dot" style="background:var(--red);box-shadow:0 0 8px var(--red)"></span>下载器未就绪';
+        }else{
+          const c=k==='hash'?'var(--cyan)':'var(--amber)';
+          statusEl.className='badge '+k+' queue-status';
+          statusEl.innerHTML=`<span class="dot on" style="background:${c};box-shadow:0 0 8px ${c}"></span>${state.running?'正常':'已暂停'}`;
+        }
+      }
+    }
+    if(q.backoff>0)$('#backoffTimer-'+k).textContent=Math.ceil(q.backoff)+'s';
+    const lsig=list.map(i=>i.taskId).join(',');
+    if(lsig!==queueSig[k]){queueSig[k]=lsig;renderQList(k,list);}
+  });
+  const hq=state.queues.hash;
+  $('#hitrate-hash').textContent=(hq.hits+hq.miss)?Math.round(hq.hits/(hq.hits+hq.miss)*100)+'%':'—';
+  const lats=clients.filter(c=>c.connected&&c.latency>0).map(c=>c.latency);
+  $('#avgdl-dl').textContent=lats.length?(lats.reduce((a,b)=>a+b,0)/lats.length/1000).toFixed(1)+'s':'—';
+  if(state.page==='queues'){drawChart();renderSiteLimits();}
+  if(state.page==='tasks'){
+    const tsig=tasks.map(t=>t.id+':'+t.status).join('|')+'#'+state.filter+'#'+state.search+'#'+state.sort+'#'+state.clientFilter;
+    if(tsig!==taskSig){taskSig=tsig;renderTasks();}
+    else updateProgressBars();
+  }
+  if(state.page==='dashboard'){
+    const ssig=sites.map(s=>s.id+s.name+':'+(s.stats?s.stats.req+':'+s.stats.hit:'0:0')).join('|');
+    if(ssig!==siteSig){siteSig=ssig;renderHitBars();}
+  }
+}
+/* ================= chart ================= */
+const chart=$('#throughputChart'),ctx=chart.getContext('2d');
+function drawChart(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=chart.clientWidth||600,h=chart.clientHeight||190;
+  if(chart.width!==w*dpr||chart.height!==h*dpr){chart.width=w*dpr;chart.height=h*dpr;}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const pad={l:30,r:10,t:12,b:20};
+  const iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+  const max=Math.max(4,...state.series.hash,...state.series.dl);
+  ctx.strokeStyle='rgba(46,53,72,.6)';ctx.lineWidth=1;
+  ctx.fillStyle='#626b82';ctx.font='10px JetBrains Mono, monospace';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ih*i/4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    ctx.fillText(Math.round(max*(1-i/4)),6,y+3);
+  }
+  /* throttle event markers */
+  state.series.events.forEach((e,i)=>{
+    if(e){
+      const x=pad.l+iw*i/(state.series.events.length-1);
+      ctx.fillStyle='rgba(248,113,113,.16)';
+      ctx.fillRect(x-2,pad.t,4,ih);
+    }
+  });
+  function line(arr,color,fill){
+    ctx.beginPath();
+    arr.forEach((v,i)=>{
+      const x=pad.l+iw*i/(arr.length-1),y=pad.t+ih*(1-v/max);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+    if(fill){
+      ctx.lineTo(pad.l+iw,pad.t+ih);ctx.lineTo(pad.l,pad.t+ih);ctx.closePath();
+      const g=ctx.createLinearGradient(0,pad.t,0,pad.t+ih);
+      g.addColorStop(0,fill);g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.fill();
+    }
+  }
+  line(state.series.hash,'#38cfe0','rgba(56,207,224,.14)');
+  line(state.series.dl,'#fbbf24','rgba(251,191,36,.12)');
+}
+window.addEventListener('resize',drawChart);
+/* ================= hit bars ================= */
+function renderHitBars(){
+  const max=Math.max(1,...sites.map(s=>s.stats.req));
+  $('#hitBars').innerHTML=sites.map(s=>{
+    const rate=s.stats.req?Math.round(s.stats.hit/s.stats.req*100):0;
+    return `<div class="hit-row">
+      <span class="hit-name"><span class="dot" style="background:${s.color};box-shadow:0 0 6px ${s.color}"></span>${esc(s.name)}</span>
+      <div class="hit-bar"><div class="hit-fill" style="width:${s.stats.req/max*100}%;background:linear-gradient(90deg,${s.color}55,${s.color})"></div></div>
+      <span class="hit-num">${fmt(s.stats.hit)} / ${fmt(s.stats.req)} · ${rate}%</span>
+    </div>`;
+  }).join('');
+}
+/* ================= sites page ================= */
+const AUTH_LABEL={bearer:'Bearer Token',cookie:'Cookie',header:'自定义 Header',query:'URL 参数',none:'无（内置）'};
+const MODE_LABEL={nexus:'标准 PT 站',hdwing:'HDWing',custom:'自定义 API'};
+function renderSites(){
+  const grid=$('#siteGrid');
+  grid.innerHTML=sites.map((s,i)=>{
+    const rate=s.stats.req?Math.round(s.stats.hit/s.stats.req*100):0;
+    return `<div class="card site-card" data-id="${s.id}" draggable="true">
+      <div class="site-top">
+        <div class="site-avatar" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}55">${esc(s.name.slice(0,2).toUpperCase())}</div>
+        <div style="min-width:0;flex:1">
+          <div class="site-name">${esc(s.name)}</div>
+          <div class="site-url">${esc(s.url)}</div>
+        </div>
+        <span class="priority-tag" title="查询优先级，拖拽卡片调整">#${i+1}</span>
+        <label class="switch"><input type="checkbox" class="site-enable" data-id="${s.id}" ${s.enabled?'checked':''}><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="site-body">
+        <div class="site-kv">
+          <div><div class="k">请求数</div><div class="v">${fmt(s.stats.req)}</div></div>
+          <div><div class="k">命中率</div><div class="v" style="color:var(--green)">${rate}%</div></div>
+          <div><div class="k">限速次数</div><div class="v" style="color:${s.stats.throttled?'var(--red)':'var(--dim)'}">${s.stats.throttled}</div></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge violet">${MODE_LABEL[s.mode||'nexus']||'标准 PT 站'}</span>
+          ${(s.mode||'nexus')==='custom'?`<span class="badge gray mono">${s.method}</span><span class="badge cyan">${AUTH_LABEL[s.auth]}</span>`:''}
+          ${s.proxy&&s.proxy!=='direct'?`<span class="badge amber">${s.proxy.toUpperCase()} 代理</span>`:''}
+          <span class="badge ${s.enabled?'green':'gray'}">${s.enabled?'已启用':'已停用'}</span>
+        </div>
+        <div class="site-foot">
+          <button class="btn sm site-edit" data-id="${s.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 114 4L7.5 20.5 2 22l1.5-5.5z"/></svg>编辑 API 映射</button>
+          <button class="btn sm danger site-del" data-id="${s.id}" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+`<button class="site-add" id="siteAddCard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    <span style="font-weight:700;font-size:14px">接入新站点</span>
+    <span style="font-size:12px">填入 API 请求规范与响应映射即可</span>
+  </button>`;
+  $('#siteAddCard').onclick=()=>openSiteEditor(null);
+  $$('.site-edit').forEach(b=>b.onclick=()=>openSiteEditor(b.dataset.id));
+  $$('.site-del').forEach(b=>b.onclick=async()=>{
+    const s=sites.find(x=>x.id===b.dataset.id);if(!s)return;
+    if(!confirm(`删除站点「${s.name}」？其 API 映射与统计数据将一并移除。`))return;
+    try{
+      await api('/api/sites/'+s.id,{method:'DELETE'});
+      toast(`已删除站点「${esc(s.name)}」`);
+      await refreshUI();
+    }catch(e){errToast(e);}
+  });
+  $$('.site-enable').forEach(c=>c.onchange=async()=>{
+    const s=sites.find(x=>x.id===c.dataset.id);if(!s)return;
+    try{
+      await api('/api/sites/'+s.id,{method:'PUT',body:Object.assign({},s,{enabled:c.checked})});
+      toast(`「${esc(s.name)}」已${c.checked?'启用':'停用'}`);
+      await refreshUI();
+    }catch(e){c.checked=!c.checked;errToast(e);}
+  });
+  /* drag to reorder query priority */
+  let dragId=null;
+  grid.querySelectorAll('.site-card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{dragId=card.dataset.id;e.dataTransfer.effectAllowed='move';});
+    card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-over');});
+    card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
+    card.addEventListener('drop',async e=>{
+      e.preventDefault();card.classList.remove('drag-over');
+      const from=sites.findIndex(s=>s.id===dragId),to=sites.findIndex(s=>s.id===card.dataset.id);
+      if(from<0||to<0||from===to)return;
+      const [m]=sites.splice(from,1);sites.splice(to,0,m);
+      renderSites();
+      try{
+        await api('/api/sites/order',{method:'PUT',body:{ids:sites.map(s=>s.id)}});
+        toast('站点查询优先级已更新');
+      }catch(err){errToast(err);refreshUI();}
+    });
+  });
+}
+/* ================= site editor ================= */
+const F={name:'#fName',color:'#fColor',enabled:'#fEnabled',mode:'#fMode',url:'#fUrl',method:'#fMethod',auth:'#fAuth',
+  headerName:'#fHeaderName',token:'#fToken',body:'#fBody',sample:'#fSample',okField:'#fOkField',
+  okValue:'#fOkValue',dataPath:'#fDataPath',idField:'#fIdField',urlField:'#fUrlField',
+  throttleHttp:'#fThrottleHttp',throttleKw:'#fThrottleKw',
+  proxy:'#fProxy',proxyAddr:'#fProxyAddr',timeout:'#fTimeout'};
+function fval(k){const el=$(F[k]);return el.type==='checkbox'?el.checked:el.value;}
+const SITE_BASE={enabled:true,mode:'nexus',url:'',method:'POST',auth:'none',token:'',headerName:'',
+  body:'{"pieces_hash":["{pieces_hash}"],"return_download_url":true}',sample:SAMPLE_RESP,
+  okField:'ret',okValue:'0',dataPath:'data.DATA',idField:'torrent_id',urlField:'download_url',
+  throttleHttp:'429',throttleKw:'限速,频繁,limit',
+  proxy:'direct',proxyAddr:'',timeout:15};
+// 标准 NexusPHP 站点：只需填 passkey，接口地址固定为 域名/api/pieces-hash
+const SITE_PRESETS=[
+  {name:'HDTime',url:'https://hdtime.org/api/pieces-hash',color:'#38cfe0'},
+  {name:'红叶 Leaves',url:'https://leaves.red/api/pieces-hash',color:'#e05a6a'},
+  {name:'猪猪 Piggo',url:'https://api.piggo.me/api/pieces-hash',color:'#f0a04b'},
+  {name:'UltraHD',url:'https://ultrahd.net/api/pieces-hash',color:'#8b7cf6'},
+  {name:'织梦 ZMPT',url:'https://zmpt.cc/api/pieces-hash',color:'#4bc0a0'},
+  {name:'月月 Keepfrds',url:'https://pt.keepfrds.com/api/torrents/pieces-hash',color:'#e0b23c'},
+  {name:'PTLSP',url:'https://www.ptlsp.com/api/pieces-hash',color:'#5aa9e6'},
+  {name:'憨憨 HHan',url:'https://hhanclub.top/npapi/pieces-hash',color:'#e06a9c'},
+  {name:'大青虫 CyanBug',url:'https://cyanbug.net/api/pieces-hash',color:'#4bc0d0'},
+  {name:'ICC',url:'https://www.icc2022.com/api/pieces-hash',color:'#7ec850'},
+  {name:'1PTBA',url:'https://1ptba.com/api/pieces-hash',color:'#c0a0e0'},
+  {name:'PTCafe',url:'https://ptcafe.club/api/pieces-hash',color:'#d07050'},
+  {name:'库飞 Kufei',url:'https://kufei.org/api/pieces-hash',color:'#50b0c0'},
+  {name:'肉丝 Rousi',url:'https://rousi.zip/api/pieces-hash',color:'#e08080'},
+  {name:'东樱 WinterSakura',url:'https://wintersakura.net/api/pieces-hash',color:'#f090a8'},
+  {name:'OShen',url:'https://www.oshen.win/api/pieces-hash',color:'#60c090'},
+  {name:'明教 HDPT',url:'https://hdpt.xyz/api/pieces-hash',color:'#c05050'},
+  {name:'2xFree',url:'https://pt.2xfree.org/api/pieces-hash',color:'#5080d0'},
+  {name:'阿童木 HDAtmos',url:'https://hdatmos.club/api/pieces-hash',color:'#8090e0'},
+  {name:'3WMG 明教',url:'https://www.3wmg.com/api/pieces-hash',color:'#d0a040'},
+];
+SITE_PRESETS.forEach(p=>{
+  const o=document.createElement('option');o.value=p.name;o.textContent=p.name;
+  $('#presetSel').appendChild(o);
+});
+function fillSiteForm(v){
+  Object.keys(F).forEach(k=>{
+    const el=$(F[k]);
+    if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]??'';
+  });
+  syncMode();syncAuthField();syncProxyField();updatePreview();
+}
+// 内置模式隐藏高级协议字段，自定义模式显示
+function syncMode(){
+  const mode=fval('mode');
+  $('#advancedSec').style.display=mode==='custom'?'block':'none';
+  $('#presetField').style.display=mode==='nexus'?'block':'none';
+  $('#presetHint').textContent=mode==='nexus'
+    ?'选择站点后只需填 Passkey 即可。列表外的 NexusPHP 站点可手动填写接口地址（一般为 https://域名/api/pieces-hash）。'
+    :mode==='hdwing'?'HDWing 已内置 Bearer 鉴权与响应映射，只需填写 API 地址与 Passkey。'
+    :'自定义 API：请在下方「高级」区配置请求方法、鉴权、请求体模板与响应字段路径。';
+}
+function openSiteEditor(id){
+  state.editingSite=id;
+  const s=id?sites.find(x=>x.id===id):null;
+  $('#siteDrawerTitle').textContent=s?'编辑站点 · '+s.name:'添加站点';
+  $('#presetSec').style.display=s?'none':'';
+  if(!s)$('#presetSel').value='';
+  fillSiteForm(s?Object.assign({},SITE_BASE,s):Object.assign({name:'',color:'#38cfe0'},SITE_BASE));
+  openDrawer('#siteDrawer');
+}
+$('#presetSel').onchange=()=>{
+  const p=SITE_PRESETS.find(x=>x.name===$('#presetSel').value);
+  if(!p)return;
+  fillSiteForm(Object.assign({name:p.name,color:p.color},SITE_BASE,p));
+  toast(`已选择「${esc(p.name)}」 · 填入 Passkey 即可保存`);
+};
+$('#fMode').onchange=()=>{
+  const mode=$('#fMode').value;
+  if(mode==='hdwing'&&!fval('url'))$('#fUrl').value='https://api.hdwing.org/v1/comp/pieces-hash';
+  syncMode();updatePreview();
+};
+function syncProxyField(){
+  $('#proxyAddrField').style.display=fval('proxy')==='direct'?'none':'block';
+}
+function syncAuthField(){
+  const a=fval('auth');
+  $('#headerNameField').style.display=a==='header'?'block':'none';
+}
+function buildCurl(){
+  const url=fval('url')||'https://api.example.org/v1/comp/pieces-hash';
+  const method=fval('method'),auth=fval('auth'),token=fval('token')||'$PASSKEY';
+  let authPart='';
+  if(auth==='bearer')authPart=` -H "Authorization: Bearer ${token}"`;
+  else if(auth==='cookie')authPart=` -H "Cookie: ${token}"`;
+  else if(auth==='header')authPart=` -H "${fval('headerName')||'x-api-key'}: ${token}"`;
+  const finalUrl=auth==='query'?url+(url.includes('?')?'&':'?')+'passkey='+token:url;
+  const body=fval('body').trim();
+  const bodyPart=(method==='POST'&&body)?` \\\n -d '${body}'`:'';
+  return `curl -s${authPart} -H 'Content-Type: application/json'${bodyPart} \\\n ${finalUrl}`;
+}
+function highlightCurl(s){
+  return esc(s)
+    .replace(/(\{[a-z_]+\})/g,'<span class="hl-var">$1</span>')
+    .replace(/(-H|-d)\b/g,'<span class="hl-key">$1</span>')
+    .replace(/(https?:\/\/[^\s'"]+)/g,'<span class="hl-str">$1</span>');
+}
+function evalMapping(showToast){
+  const box=$('#mapResult');
+  let resp;
+  try{resp=JSON.parse(fval('sample'));}
+  catch(e){
+    box.innerHTML=`<div class="map-line"><span class="bad">✗</span><span>样例 JSON 解析失败</span><span class="mv">${esc(e.message.slice(0,40))}</span></div>`;
+    return false;
+  }
+  const okRaw=getPath(resp,fval('okField'));
+  // eslint-disable-next-line eqeqeq
+  const ok=String(okRaw)===String(fval('okValue'));
+  const data=fval('dataPath')?getPath(resp,fval('dataPath')):resp;
+  const tid=data?getPath(data,fval('idField')):undefined;
+  const durl=data?getPath(data,fval('urlField')):undefined;
+  const line=(good,label,val)=>`<div class="map-line"><span class="${good?'ok':'bad'}">${good?'✓':'✗'}</span><span>${label}</span><span class="mv">${val===undefined?'未找到':esc(String(val))}</span></div>`;
+  box.innerHTML=
+    line(ok,`成功判定 ${fval('okField')||'(根)'} == ${fval('okValue')}`,okRaw)+
+    line(tid!==undefined,'torrent_id 提取',tid)+
+    line(typeof durl==='string'&&durl.length>0,'download_url 提取',durl);
+  const allOk=ok&&tid!==undefined&&typeof durl==='string';
+  if(showToast)toast(allOk?'映射测试通过 · 三个字段全部正确提取':'映射测试未通过 · 请检查红色标记的字段');
+  return allOk;
+}
+function updatePreview(){
+  $('#curlPreview').innerHTML=highlightCurl(buildCurl());
+  evalMapping(false);
+}
+Object.values(F).forEach(sel=>{
+  const el=$(sel);
+  el.addEventListener('input',()=>{if(sel==='#fAuth')syncAuthField();if(sel==='#fProxy')syncProxyField();updatePreview();});
+  el.addEventListener('change',()=>{if(sel==='#fAuth')syncAuthField();if(sel==='#fProxy')syncProxyField();updatePreview();});
+});
+$$('.var-chip').forEach(c=>c.onclick=()=>{
+  const ta=$('#fBody'),pos=ta.selectionStart||ta.value.length;
+  ta.value=ta.value.slice(0,pos)+c.dataset.var+ta.value.slice(pos);
+  ta.focus();updatePreview();
+});
+$('#testReqBtn').onclick=()=>evalMapping(true);
+$('#saveSiteBtn').onclick=async()=>{
+  const name=fval('name').trim(),url=fval('url').trim();
+  if(!name||!url){toast('请填写站点名称与 API 地址');return;}
+  if(fval('mode')!=='custom'&&!fval('token').trim()){toast('请填写 Passkey');return;}
+  const data={name,color:fval('color'),enabled:fval('enabled'),mode:fval('mode'),url,method:fval('method'),auth:fval('auth'),
+    token:fval('token'),headerName:fval('headerName'),body:fval('body'),sample:fval('sample'),
+    okField:fval('okField'),okValue:fval('okValue'),dataPath:fval('dataPath'),idField:fval('idField'),
+    urlField:fval('urlField'),throttleHttp:fval('throttleHttp'),throttleKw:fval('throttleKw'),
+    proxy:fval('proxy'),proxyAddr:fval('proxyAddr'),timeout:+fval('timeout')||15};
+  try{
+    if(state.editingSite){
+      await api('/api/sites/'+state.editingSite,{method:'PUT',body:data});
+      toast(`站点「${esc(name)}」配置已更新`);
+    }else{
+      await api('/api/sites',{method:'POST',body:data});
+      toast(`站点「${esc(name)}」已接入`);
+    }
+    closeDrawers();
+    await refreshUI();
+  }catch(e){errToast(e);}
+};
+$('#addSiteBtn').onclick=()=>openSiteEditor(null);
+async function exportConfig(){
+  try{
+    const r=await fetch('/api/config/export',{credentials:'same-origin'});
+    if(!r.ok){
+      let msg='导出失败 HTTP '+r.status;
+      try{const d=await r.json();if(d&&d.error)msg=d.error;}catch(e){}
+      throw new Error(msg);
+    }
+    const blob=await r.blob();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='piecesync-config.json';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast('配置已导出 · sites / clients / queues / strategy');
+  }catch(e){errToast(e);}
+}
+$('#exportCfgBtn').onclick=exportConfig;
+/* ================= tasks page ================= */
+function statusGroup(t){
+  if(['hashing','querying','matched','downloading'].includes(t.status))return 'working';
+  return t.status;
+}
+function filteredTasks(){
+  let list=tasks.slice();
+  if(state.filter!=='all')list=list.filter(t=>statusGroup(t)===state.filter);
+  if(state.clientFilter)list=list.filter(t=>t.srcClient===state.clientFilter);
+  if(state.search){
+    const q=state.search.toLowerCase();
+    list=list.filter(t=>t.name.toLowerCase().includes(q)||t.hash.includes(q));
+  }
+  const order={hashing:0,querying:1,matched:2,downloading:3,paused:4,seeding:5,unmatched:6,failed:7};
+  switch(state.sort){
+    case 'size':list.sort((a,b)=>b.size-a.size);break;
+    case 'name':list.sort((a,b)=>a.name.localeCompare(b.name));break;
+    case 'status':list.sort((a,b)=>order[a.status]-order[b.status]);break;
+    default:list.sort((a,b)=>b.created-a.created);
+  }
+  return list;
+}
+function renderTasks(){
+  const list=filteredTasks();
+  const tbody=$('#taskTbody');
+  tbody.innerHTML=list.map(t=>{
+    const st=STATUS[t.status],site=sites.find(s=>s.id===t.site),src=clients.find(c=>c.id===t.srcClient);
+    const showProgress=['hashing','downloading'].includes(t.status);
+    return `<tr data-id="${t.id}">
+      <td><input type="checkbox" class="row-check" data-id="${t.id}" ${state.selected.has(t.id)?'checked':''}></td>
+      <td><div class="t-name">${esc(t.name)}</div></td>
+      <td><span class="t-hash">${t.hash.slice(0,10)}…${t.hash.slice(-6)}</span></td>
+      <td class="t-size">${t.size.toFixed(1)} GB</td>
+      <td>${site?`<span class="badge" style="background:${site.color}1c;color:${site.color}">${esc(site.name)}</span>`:'<span style="color:var(--dim)">—</span>'}</td>
+      <td>${src?`<span class="badge gray">${esc(src.name)}</span>`:'<span style="color:var(--dim)">—</span>'}</td>
+      <td><span class="badge ${st.cls}"><span class="dot" style="background:${st.color}"></span>${st.label}</span></td>
+      <td>${showProgress?`<div class="progress"><i style="width:${Math.min(100,t.progress)}%;background:${st.color}"></i></div>`:(t.status==='seeding'?'<span class="mono" style="color:var(--green);font-size:11px">✓ 完成</span>':'<span style="color:var(--dim)">—</span>')}</td>
+      <td><div class="row-actions">
+        ${t.status==='paused'?`<button class="icon-btn row-resume" data-id="${t.id}" title="启动做种"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4l14 8-14 8z"/></svg></button>`:''}
+        ${(t.status==='failed'||t.status==='unmatched')?`<button class="icon-btn row-retry" data-id="${t.id}" title="重新匹配"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg></button>`:''}
+        <button class="icon-btn del row-del" data-id="${t.id}" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>
+      </div></td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="9"><div class="q-empty" style="border:none">没有符合条件的任务</div></td></tr>`;
+  $('#taskFootCount').textContent=`共 ${list.length} 条 · 做种 ${tasks.filter(t=>t.status==='seeding').length} · 进行中 ${tasks.filter(t=>statusGroup(t)==='working').length}`;
+  /* row events */
+  $$('#taskTbody tr[data-id]').forEach(tr=>{
+    tr.onclick=e=>{
+      if(e.target.closest('button')||e.target.closest('input'))return;
+      openTaskDetail(+tr.dataset.id);
+    };
+  });
+  $$('.row-check').forEach(c=>c.onchange=()=>{
+    const id=+c.dataset.id;
+    c.checked?state.selected.add(id):state.selected.delete(id);
+    syncBulk();
+  });
+  $$('.row-retry').forEach(b=>b.onclick=()=>retryTask(+b.dataset.id));
+  $$('.row-resume').forEach(b=>b.onclick=()=>resumeTask(+b.dataset.id));
+  $$('.row-del').forEach(b=>b.onclick=()=>deleteTasks([+b.dataset.id]));
+  syncBulk();
+}
+function syncBulk(){
+  const bar=$('#bulkBar');
+  bar.classList.toggle('show',state.selected.size>0);
+  $('#bulkCount').textContent=state.selected.size;
+  $('#checkAll').checked=state.selected.size>0&&filteredTasks().every(t=>state.selected.has(t.id));
+}
+async function retryTask(id){
+  try{
+    await api('/api/tasks/'+id+'/retry',{method:'POST'});
+    toast('已重新加入匹配');
+    await refreshUI();
+  }catch(e){errToast(e);}
+}
+async function resumeTask(id){
+  try{
+    await api('/api/tasks/'+id+'/resume',{method:'POST'});
+    toast('已启动做种');
+    await refreshUI();
+  }catch(e){errToast(e);}
+}
+async function deleteTasks(ids){
+  if(!ids||!ids.length)return;
+  const n=ids.length;
+  try{
+    for(const id of ids)await api('/api/tasks/'+id,{method:'DELETE'});
+    ids.forEach(id=>state.selected.delete(id));
+    closeDrawers();
+    toast(`已删除 ${n} 个任务`);
+    await refreshUI();
+  }catch(e){errToast(e);}
+}
+async function doScan(forceAll){
+  const pick=forceAll?'':(($('#scanSourceSel')||{}).value||'');
+  const btns=[$('#scanBtn'),$('#injectBtn')].filter(Boolean);
+  const sel=$('#scanSourceSel');
+  btns.forEach(b=>b.disabled=true);if(sel)sel.disabled=true;
+  try{
+    const r=await api('/api/scan',{method:'POST',body:pick?{clients:[pick]}:{}});
+    let msg=r.added?`扫描完成，新增 ${r.added} 个任务`:'扫描完成，没有符合条件的新种子';
+    if(r.skipped&&r.skipped.length)msg+=`；已跳过 ${r.skipped.join('、')}（无法获取 .torrent）`;
+    toast(msg);
+    await refreshUI();
+  }catch(e){errToast(e);}
+  finally{btns.forEach(b=>b.disabled=false);if(sel)sel.disabled=false;}
+}
+$('#scanBtn').onclick=()=>doScan();
+$('#injectBtn').onclick=()=>doScan(true);
+$('#resetQueueBtn').onclick=async()=>{
+  try{
+    await api('/api/queues/reset',{method:'POST'});
+    toast('两条队列已清空，未完成的任务已回到未匹配');
+    await refreshUI();
+  }catch(e){errToast(e);}
+};
+$('#taskSearch').addEventListener('input',e=>{state.search=e.target.value;renderTasks();});
+$('#taskSort').addEventListener('change',e=>{state.sort=e.target.value;renderTasks();});
+$$('#statusChips .chip').forEach(c=>c.onclick=()=>{
+  $$('#statusChips .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active');state.filter=c.dataset.status;renderTasks();
+});
+$('#checkAll').onchange=e=>{
+  const list=filteredTasks();
+  if(e.target.checked)list.forEach(t=>state.selected.add(t.id));
+  else list.forEach(t=>state.selected.delete(t.id));
+  renderTasks();
+};
+$('#bulkCancel').onclick=()=>{state.selected.clear();renderTasks();};
+$('#bulkRetry').onclick=async()=>{
+  const ids=[...state.selected];if(!ids.length)return;
+  try{
+    for(const id of ids)await api('/api/tasks/'+id+'/retry',{method:'POST'});
+    state.selected.clear();toast(`已重新匹配 ${ids.length} 个任务`);await refreshUI();
+  }catch(e){errToast(e);}
+};
+$('#bulkDelete').onclick=()=>deleteTasks([...state.selected]);
+$$('thead th.sortable').forEach(th=>th.onclick=()=>{
+  state.sort=th.dataset.sort;$('#taskSort').value=th.dataset.sort;renderTasks();
+});
+/* ================= task detail ================= */
+function openTaskDetail(id){
+  const t=findTask(id);if(!t)return;
+  state.detailTask=id;
+  const st=STATUS[t.status],site=sites.find(s=>s.id===t.site),src=clients.find(c=>c.id===t.srcClient);
+  $('#tdSub').textContent='task #'+t.id+' · '+t.hash.slice(0,16)+'…';
+  const steps=[
+    {name:'扫描本地种子',desc:'读取 torrent 元数据与文件列表'},
+    {name:'计算 pieces-hash',desc:'SHA1(拼接所有 piece 的 SHA1)'},
+    {name:'站点查询',desc:site?`POST ${site.name} /pieces-hash`:'向已启用站点发起查询'},
+    {name:'下载种子文件',desc:site?`GET ${site.name} download_url`:'等待命中后执行'},
+    {name:'校验并注入做种',desc:'数据复用校验 → 下载器添加任务'},
+  ];
+  const stageIdx={hashing:1,querying:2,matched:2,downloading:3,paused:4,seeding:5,unmatched:2,failed:2}[t.status];
+  const failed=t.status==='failed',unmatched=t.status==='unmatched';
+  const softMap={green:'var(--green-soft)',cyan:'var(--cyan-soft)',amber:'var(--amber-soft)',magenta:'var(--magenta-soft)',red:'var(--red-soft)',gray:'rgba(147,172,160,.12)'};
+  $('#taskDetailBody').innerHTML=`
+    <div class="detail-hero">
+      <div class="detail-poster" style="background:${softMap[st.cls]};color:${st.color};border:1px solid var(--line2)">${esc(t.name.slice(0,1))}</div>
+      <div style="min-width:0">
+        <div class="detail-name">${esc(t.name)}</div>
+        <div class="detail-meta">
+          <span class="badge ${st.cls}"><span class="dot" style="background:${st.color}"></span>${st.label}</span>
+          ${site?`<span class="badge" style="background:${site.color}1c;color:${site.color}">${esc(site.name)}</span>`:''}
+          <span class="badge gray mono">${t.size.toFixed(1)} GB</span>
+        </div>
+      </div>
+    </div>
+    <div class="kv-grid">
+      <div class="kv-box" style="grid-column:1/-1"><div class="k">PIECES-HASH (SHA1)</div><div class="v" style="color:var(--cyan)">${t.hash}</div></div>
+      <div class="kv-box"><div class="k">创建时间</div><div class="v">${new Date(t.created).toLocaleString('zh-CN')}</div></div>
+      ${src?`<div class="kv-box"><div class="k">来源下载器</div><div class="v">${esc(src.name)}</div></div>`:''}
+      <div class="kv-box"><div class="k">数据复用</div><div class="v" style="color:var(--green)">${t.status==='seeding'?'100% · 零下载':'待校验'}</div></div>
+      ${site?`<div class="kv-box" style="grid-column:1/-1"><div class="k">匹配 API</div><div class="v">${esc(site.url)}</div></div>`:''}
+    </div>
+    <div class="form-sec-title">处理时间线</div>
+    <div class="timeline">
+      ${steps.map((s,i)=>{
+        let cls='';
+        if(failed&&i===2)cls='fail';
+        else if(unmatched&&i===2)cls='fail';
+        else if(i<stageIdx)cls='done';
+        else if(i===stageIdx)cls='now';
+        const desc=unmatched&&i===2?'所有站点均未命中该 pieces-hash':(failed&&i===2?'请求失败 · 可重新匹配':s.desc);
+        return `<div class="tl-step ${cls}"><div class="tl-dot">${cls==='done'?'✓':cls==='fail'?'✗':''}</div><div><div class="tl-name">${s.name}</div><div class="tl-desc">${esc(desc)}</div></div></div>`;
+      }).join('')}
+    </div>`;
+  $('#tdRetry').style.display=(failed||unmatched||t.status==='seeding')?'inline-flex':'none';
+  $('#tdResume').style.display=t.status==='paused'?'inline-flex':'none';
+  openDrawer('#taskDrawer');
+}
+$('#tdResume').onclick=()=>{if(state.detailTask){closeDrawers();resumeTask(state.detailTask);}};
+$('#tdRetry').onclick=()=>{if(state.detailTask){closeDrawers();retryTask(state.detailTask);}};
+$('#tdDelete').onclick=()=>{if(state.detailTask)deleteTasks([state.detailTask]);};
+/* ================= drawers ================= */
+function openDrawer(sel){
+  $('#scrim').classList.add('show');
+  $(sel).classList.add('show');
+}
+function closeDrawers(){
+  $('#scrim').classList.remove('show');
+  $$('.drawer').forEach(d=>d.classList.remove('show'));
+}
+$('#scrim').onclick=closeDrawers;
+$$('[data-close]').forEach(b=>b.onclick=closeDrawers);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawers();});
+/* ================= nav ================= */
+const TITLES={dashboard:['总览','pieces-hash cross-seeding'],sites:['站点配置','custom api mapping'],queues:['限速队列','dual rate-limit queues'],tasks:['辅种任务','cross-seed tasks'],clients:['下载器','on-demand short connections'],strategy:['辅种策略','global cross-seed policy'],users:['用户管理','accounts & roles']};
+$$('.nav-btn').forEach(b=>b.onclick=()=>{
+  $$('.nav-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  state.page=b.dataset.page;
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $('#page-'+state.page).classList.add('active');
+  $('#topbarTitle').textContent=TITLES[state.page][0];
+  $('#topbarCrumb').textContent=TITLES[state.page][1];
+  if(state.page==='tasks')renderTasks();
+  if(state.page==='sites')renderSites();
+  if(state.page==='clients')renderClients();
+  if(state.page==='strategy')syncStrategyControls();
+  if(state.page==='dashboard')renderHitBars();
+  if(state.page==='queues'){drawChart();renderSiteLimits();}
+  if(state.page==='users')renderUsers();
+});
+/* ================= queue sliders ================= */
+const SLIDERS=[
+  ['rate','hash','rateVal','/min'],['conc','hash','concVal',''],['burst','hash','burstVal',''],
+  ['bbase','hash','bbaseVal','s'],['bmax','hash','bmaxVal','s'],
+  ['rate','dl','rateVal','/min'],['conc','dl','concVal',''],['burst','dl','burstVal',''],
+  ['bbase','dl','bbaseVal','s'],['bmax','dl','bmaxVal','s'],
+];
+function syncQueueSliders(){
+  SLIDERS.forEach(([param,q,label,suffix])=>{
+    const input=$('#'+param+'-'+q);if(!input)return;
+    input.value=state.queues[q][param];
+    const l=$('#'+label+'-'+q);if(l)l.textContent=input.value+suffix;
+  });
+}
+let queueSaveTimer=null;
+function scheduleQueueSave(){
+  clearTimeout(queueSaveTimer);
+  queueSaveTimer=setTimeout(async()=>{
+    const cfg=q=>({rate:+q.rate,conc:+q.conc,burst:+q.burst,bbase:+q.bbase,bmax:+q.bmax});
+    try{
+      await api('/api/queues',{method:'PUT',body:{hash:cfg(state.queues.hash),dl:cfg(state.queues.dl)}});
+      toast('队列参数已保存');
+    }catch(e){errToast(e);}
+  },600);
+}
+SLIDERS.forEach(([param,q,label,suffix])=>{
+  const input=$('#'+param+'-'+q);
+  input.value=state.queues[q][param];
+  $('#'+label+'-'+q).textContent=input.value+suffix;
+  input.addEventListener('input',()=>{
+    state.queues[q][param]=+input.value;
+    $('#'+label+'-'+q).textContent=input.value+suffix;
+    if(param==='burst')state.queues[q].tokens=Math.min(state.queues[q].tokens,+input.value);
+    updateDynamic();
+  });
+  input.addEventListener('change',scheduleQueueSave);
+});
+/* ================= per-site queue limits ================= */
+const siteLimitSig={hash:'',dl:''};
+function renderSiteLimits(){
+  const rows=state.siteQueues||[];
+  ['hash','dl'].forEach(kind=>{
+    const box=$('#siteLimits-'+kind);if(!box)return;
+    const meta=$('#siteLimitMeta-'+kind);if(meta)meta.textContent=`${rows.length} 个站点 · 留空继承全局`;
+    const sig=rows.map(r=>{
+      const q=r[kind],ov=kind==='hash'?r.hashOverride:r.dlOverride;
+      const own=kind==='hash'?r.hashOwn:r.dlOwn;
+      return `${r.id}:${ov?1:0}:${r.enabled?1:0}:${q.rate}:${q.conc}:${q.burst}:${q.bbase}:${q.bmax}:${own?(own.rate||0)+','+(own.conc||0)+','+(own.burst||0)+','+(own.bbase||0)+','+(own.bmax||0):'-'}`;
+    }).join('|');
+    if(sig!==siteLimitSig[kind]){
+      siteLimitSig[kind]=sig;
+      box.innerHTML=rows.map(r=>{
+        const q=r[kind],ov=kind==='hash'?r.hashOverride:r.dlOverride;
+        const own=kind==='hash'?r.hashOwn:r.dlOwn;
+        const val=f=>own&&own[f]?String(own[f]):'';
+        return `<div class="site-limit-row" data-id="${r.id}">
+          <div class="sl-top">
+            <span class="sl-name"><span class="dot" style="background:${r.color||'var(--dim)'}"></span>${esc(r.name)}${ov?'<span class="sl-badge">独立</span>':''}${r.enabled?'':'<span class="sl-badge" style="background:rgba(255,255,255,.05);color:var(--dim);border-color:var(--line2)">停用</span>'}</span>
+            <span class="sl-live" data-live></span>
+          </div>
+          <div class="sl-inputs">
+            <label>速率<input type="number" class="lim-in" data-f="rate" min="0" step="1" value="${val('rate')}" placeholder="${q.rate}" title="请求速率（次/分），留空继承全局 ${q.rate}"></label>
+            <label>并发<input type="number" class="lim-in" data-f="conc" min="0" max="10" step="1" value="${val('conc')}" placeholder="${q.conc}" title="并发上限，留空继承全局 ${q.conc}"></label>
+            <label>突发<input type="number" class="lim-in" data-f="burst" min="0" step="1" value="${val('burst')}" placeholder="${q.burst}" title="突发容量，留空继承全局 ${q.burst}"></label>
+            <label>退避基数<input type="number" class="lim-in" data-f="bbase" min="0" step="1" value="${val('bbase')}" placeholder="${q.bbase}" title="退避基数（秒），留空继承全局 ${q.bbase}"></label>
+            <label>退避上限<input type="number" class="lim-in" data-f="bmax" min="0" step="1" value="${val('bmax')}" placeholder="${q.bmax}" title="退避上限（秒），留空继承全局 ${q.bmax}"></label>
+          </div>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.lim-in').forEach(inp=>inp.addEventListener('change',()=>saveSiteLimits(inp.closest('.site-limit-row').dataset.id)));
+    }
+    rows.forEach(r=>{
+      const row=box.querySelector(`.site-limit-row[data-id="${r.id}"]`);if(!row)return;
+      const q=r[kind],live=row.querySelector('[data-live]');
+      if(live)live.innerHTML=q.backoff>0?`<span style="color:var(--red)">退避 ${q.backoff}s</span>`:`${Math.floor(q.tokens)} 令牌 · 队列 ${q.waiting}`;
+    });
+  });
+}
+async function saveSiteLimits(id){
+  const read=kind=>{
+    const box=$('#siteLimits-'+kind),row=box&&box.querySelector(`.site-limit-row[data-id="${id}"]`);
+    if(!row)return {rate:0,conc:0,burst:0,bbase:0,bmax:0};
+    const g=f=>{const el=row.querySelector(`[data-f="${f}"]`);const v=el&&el.value!==''?+el.value:0;return (!v||v<0)?0:v;};
+    return {rate:g('rate'),conc:g('conc'),burst:g('burst'),bbase:g('bbase'),bmax:g('bmax')};
+  };
+  const body={hash:read('hash'),dl:read('dl')};
+  try{
+    await api(`/api/sites/${id}/limits`,{method:'PUT',body});
+    const s=sites.find(x=>x.id===id);
+    if(s){
+      s.hashQ=(body.hash.rate||body.hash.conc||body.hash.burst||body.hash.bbase||body.hash.bmax)?body.hash:null;
+      s.dlQ=(body.dl.rate||body.dl.conc||body.dl.burst||body.dl.bbase||body.dl.bmax)?body.dl:null;
+    }
+    siteLimitSig.hash='';siteLimitSig.dl='';
+    await refreshUI();
+    toast('站点独立限速已保存');
+  }catch(e){errToast(e);}
+}
+/* ================= clients page ================= */
+function renderClientSidebar(){  const box=$('#clientList');if(!box)return;
+  const en=clients.filter(c=>c.enabled);
+  if(!en.length){
+    box.innerHTML='<div class="client-card"><div class="client-row"><span class="dot warn"></span><b>无启用下载器</b></div><div class="client-meta">请在「下载器」页启用并测试连接</div></div>';
+    return;
+  }
+  box.innerHTML=en.map(c=>{
+    const online=c.connected;
+    return `<div class="client-card">
+      <div class="client-row"><span class="dot ${online?'on':'warn'}"></span><b style="font-size:12px">${esc(c.name.split(' · ')[0])}</b><span style="margin-left:auto;font-size:10px;color:var(--dim);font-family:var(--mono)">${esc(c.type)}</span></div>
+      <div class="client-meta">缓存 ${fmt(c.stats.total)} · ${online?(lastSync?'同步 '+new Date(lastSync).toTimeString().slice(0,5):'待同步'):'未验证'}</div>
+    </div>`;
+  }).join('');
+}
+function renderClients(){
+  const grid=$('#clientGrid');
+  grid.innerHTML=clients.map(c=>{
+    const online=c.enabled&&c.connected;
+    return `<div class="card site-card" data-id="${c.id}">
+      <div class="site-top">
+        <div class="site-avatar" style="background:${online?'var(--green-soft)':'rgba(147,172,160,.1)'};color:${online?'var(--green)':'var(--dim)'};border:1px solid ${online?'rgba(61,220,151,.4)':'var(--line2)'}">${esc(c.type.slice(0,2).toUpperCase())}</div>
+        <div style="min-width:0;flex:1">
+          <div class="site-name">${esc(c.name)}</div>
+          <div class="site-url">${esc(c.url)}</div>
+        </div>
+        <label class="switch"><input type="checkbox" class="client-enable" data-id="${c.id}" ${c.enabled?'checked':''}><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="site-body">
+        <div class="site-kv">
+          <div><div class="k">缓存种子</div><div class="v">${fmt(c.stats.total)}</div></div>
+          <div><div class="k">API 请求</div><div class="v" style="color:var(--green)">${fmt(c.stats.req)}</div></div>
+          <div><div class="k">最近延迟</div><div class="v">${c.latency?c.latency+' ms':'—'}</div></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="badge gray mono">${esc(c.type)} ${esc(c.version)}</span>
+          ${clientScannable(c)?'':`<span class="badge gray">${c.type==='Transmission'?'未配置种子目录':'不支持扫描'}</span>`}
+          <span class="badge ${online?'green':c.enabled?'amber':'gray'}">${online?'可达 · 按需连接':c.enabled?'未验证':'已停用'}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--dim);font-family:var(--mono);margin-bottom:14px">
+          ${c.skipCheck?'跳过校验 ✓':'完整校验'} · ${c.paused?'注入后暂停':'注入即做种'}${c.upLimit?` · 限速 ${c.upLimit} KiB/s`:''}${c.pathFrom?`<br>路径 ${esc(c.pathFrom)} → ${esc(c.pathTo)}`:''}${c.torrentsDir?`<br>种子目录 ${esc(c.torrentsDir)}`:''}
+        </div>
+        <div class="site-foot">
+          <button class="btn sm client-edit" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 114 4L7.5 20.5 2 22l1.5-5.5z"/></svg>编辑</button>
+          <button class="btn sm cyan client-test" data-id="${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>测试连接</button>
+          <button class="btn sm danger client-del" data-id="${c.id}" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')+`<button class="site-add" id="clientAddCard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M12 8v0M7 7.5h.01M7 16.5h.01"/></svg>
+    <span style="font-weight:700;font-size:14px">添加下载器</span>
+    <span style="font-size:12px">qBittorrent / Transmission</span>
+  </button>`;
+  $('#clientAddCard').onclick=()=>openClientEditor(null);
+  $$('.client-edit').forEach(b=>b.onclick=()=>openClientEditor(b.dataset.id));
+  $$('.client-enable').forEach(sw=>sw.onchange=async()=>{
+    const c=clients.find(x=>x.id===sw.dataset.id);if(!c)return;
+    try{
+      await api('/api/clients/'+c.id,{method:'PUT',body:Object.assign({},c,{enabled:sw.checked})});
+      toast(`「${esc(c.name)}」已${sw.checked?'启用':'停用'}${sw.checked&&!c.connected?' · 请先测试连接':''}`);
+      await refreshUI();
+    }catch(e){sw.checked=!sw.checked;errToast(e);}
+  });
+  $$('.client-test').forEach(b=>b.onclick=async()=>{
+    const c=clients.find(x=>x.id===b.dataset.id);if(!c)return;
+    b.disabled=true;const old=b.textContent;b.textContent='连接中…';
+    try{
+      const r=await api('/api/clients/test',{method:'POST',body:{id:c.id,type:c.type,url:c.url,user:c.user,pass:c.pass,torrentsDir:c.torrentsDir||''}});
+      if(!r.ok)throw new Error(r.error||'连接失败');
+      toast(`「${esc(c.name)}」连接成功 · ${esc(r.version||'')} · ${r.latency}ms`);
+      await refreshUI();
+    }catch(e){
+      errToast(e);
+      b.disabled=false;b.textContent=old;
+    }
+  });
+  $$('.client-del').forEach(b=>b.onclick=async()=>{
+    const c=clients.find(x=>x.id===b.dataset.id);if(!c)return;
+    if(!confirm(`删除下载器「${c.name}」？`))return;
+    try{
+      await api('/api/clients/'+c.id,{method:'DELETE'});
+      toast(`已删除下载器「${esc(c.name)}」`);
+      await refreshUI();
+    }catch(e){errToast(e);}
+  });
+}
+/* client drawer */
+const CF={name:'#cName',type:'#cType',enabled:'#cEnabled',url:'#cUrl',user:'#cUser',pass:'#cPass',
+  torrentsDir:'#cTorrentsDir',
+  pathFrom:'#cPathFrom',pathTo:'#cPathTo',skipCheck:'#cSkipCheck',paused:'#cPaused',
+  autoTMM:'#cAutoTMM',upLimit:'#cUpLimit',sequential:'#cSequential'};
+function cval(k){const el=$(CF[k]);return el.type==='checkbox'?el.checked:el.value;}
+const DIR_INFO={
+  qBittorrent:{ph:'/BT_backup',
+    hint:'qBittorrent 的种子文件在配置目录下的 BT_backup/，填这个目录在本机的可读路径即可。优先通过 API 导出 .torrent，此目录仅作兜底。只读即可。'},
+  Transmission:{ph:'/torrents',
+    hint:'Transmission 的种子文件在配置目录下的 torrents/，填这个目录在本机的可读路径即可。RPC 不提供 .torrent 导出，必须填写才能作为扫描来源；留空则只能作为注入目标。只读即可。'},
+  Deluge:{ph:'/state',
+    hint:'Deluge 的种子文件在 state/ 目录下。注意：该类型暂不支持自动辅种。'},
+  uTorrent:{ph:'',
+    hint:'uTorrent 默认不保留 .torrent 文件，需在设置中开启保存后填入该目录。注意：该类型暂不支持自动辅种。'}
+};
+function syncClientDirField(){
+  const d=DIR_INFO[cval('type')]||DIR_INFO.qBittorrent;
+  $('#cTorrentsDir').placeholder=d.ph;
+  $('#cTorrentsDirHint').textContent=d.hint;
+}
+$('#cType').addEventListener('change',syncClientDirField);
+let editingClient=null,connTested=false;
+function openClientEditor(id){
+  editingClient=id;connTested=false;
+  const c=id?clients.find(x=>x.id===id):null;
+  $('#clientDrawerTitle').textContent=c?'编辑下载器 · '+c.name:'添加下载器';
+  const v=c||{name:'',type:'qBittorrent',enabled:true,url:'',user:'',pass:'',
+    torrentsDir:'',pathFrom:'',pathTo:'',
+    skipCheck:true,paused:false,autoTMM:true,upLimit:0,sequential:false};
+  Object.keys(CF).forEach(k=>{
+    const el=$(CF[k]);
+    if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]??'';
+  });
+  syncClientDirField();
+  const r=$('#connResult');r.className='conn-result';r.textContent='';
+  openDrawer('#clientDrawer');
+}
+$('#testConnBtn').onclick=async()=>{
+  const r=$('#connResult'),url=cval('url').trim();
+  if(!url){r.className='conn-result bad show';r.textContent='✗ 请先填写 API 地址';return;}
+  r.className='conn-result testing show';r.textContent='… 正在建立短连接并验证 API 权限';
+  try{
+    const res=await api('/api/clients/test',{method:'POST',body:{id:editingClient||'',type:cval('type'),url,
+      user:cval('user'),pass:cval('pass'),torrentsDir:cval('torrentsDir')}});
+    if(!res.ok){r.className='conn-result bad show';r.textContent='✗ '+(res.error||'连接失败');return;}
+    connTested=true;
+    r.className='conn-result ok show';
+    r.innerHTML=`✓ 连接成功 · ${esc(cval('type'))} ${esc(res.version||'')}${res.api?' · '+esc(res.api):''}<br>✓ 延迟 ${res.latency}ms · 会话已释放（按需短连接模式）`;
+  }catch(e){r.className='conn-result bad show';r.textContent='✗ '+e.message;}
+};
+$('#saveClientBtn').onclick=async()=>{
+  const name=cval('name').trim(),url=cval('url').trim();
+  if(!name||!url){toast('请填写名称与 API 地址');return;}
+  const data={name,type:cval('type'),enabled:cval('enabled'),url,user:cval('user'),pass:cval('pass'),
+    torrentsDir:cval('torrentsDir').trim(),
+    pathFrom:cval('pathFrom'),pathTo:cval('pathTo'),skipCheck:cval('skipCheck'),
+    paused:cval('paused'),autoTMM:cval('autoTMM'),upLimit:+cval('upLimit')||0,sequential:cval('sequential')};
+  try{
+    if(editingClient){
+      await api('/api/clients/'+editingClient,{method:'PUT',body:data});
+      toast(`下载器「${esc(name)}」已更新`);
+    }else{
+      await api('/api/clients',{method:'POST',body:data});
+      toast(`下载器「${esc(name)}」已添加${connTested?'':' · 记得测试连接'}`);
+    }
+    closeDrawers();
+    await refreshUI();
+  }catch(e){errToast(e);}
+};
+$('#addClientBtn').onclick=()=>openClientEditor(null);
+/* ================= strategy bindings ================= */
+const stepperRenderers=[];
+const clientScannable=c=>c.type==='qBittorrent'||!!c.torrentsDir;
+let scanSrcSig='',taskCliSig='';
+function rebuildSourceOptions(){
+  const sel=$('#sourceClientSel');if(!sel)return;
+  sel.innerHTML='<option value="">全部启用的下载器（默认）</option>'+clients.map(c=>`<option value="${c.id}">${esc(c.name)}${clientScannable(c)?'':'（不支持扫描）'}</option>`).join('');
+  sel.value=strategy.sourceClient||'';
+}
+function rebuildScanSourceOptions(){
+  const sel=$('#scanSourceSel');if(!sel)return;
+  const sig=clients.map(c=>c.id+c.name+c.type+(clientScannable(c)?1:0)+(c.enabled?1:0)).join('|');
+  if(sig===scanSrcSig)return;scanSrcSig=sig;
+  const prev=sel.value;
+  sel.innerHTML='<option value="">全部启用的下载器</option>'+clients.filter(c=>c.enabled).map(c=>`<option value="${c.id}">${esc(c.name)}${clientScannable(c)?'':'（无法扫描）'}</option>`).join('');
+  sel.value=clients.some(c=>c.enabled&&c.id===prev)?prev:'';
+}
+function rebuildTaskClientOptions(){
+  const sel=$('#taskClientSel');if(!sel)return;
+  const sig=clients.map(c=>c.id+c.name).join('|');
+  if(sig===taskCliSig)return;taskCliSig=sig;
+  sel.innerHTML='<option value="">全部下载器</option>'+clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  if(state.clientFilter&&!clients.some(c=>c.id===state.clientFilter))state.clientFilter='';
+  sel.value=state.clientFilter;
+}
+$('#taskClientSel').onchange=()=>{state.clientFilter=$('#taskClientSel').value;renderTasks();};
+/* cron 预览与校验（与 Go 端解析规则一致） */
+function parseCronFieldJS(f,lo,hi){
+  const out=new Set();
+  for(let part of f.split(',')){
+    let step=1;
+    const si=part.indexOf('/');
+    if(si>=0){
+      step=+part.slice(si+1);
+      if(!step||step<1)throw new Error('步长无效: '+part);
+      part=part.slice(0,si);
+    }
+    let a=lo,b=hi;
+    if(part!=='*'&&part!==''){
+      const di=part.indexOf('-');
+      if(di>=0){a=+part.slice(0,di);b=+part.slice(di+1);}
+      else{a=b=+part;}
+      if(isNaN(a)||isNaN(b))throw new Error('数值无效: '+part);
+    }
+    if(a<lo||b>hi||a>b)throw new Error(`超出范围 ${lo}-${hi}: ${part}`);
+    for(let v=a;v<=b;v+=step)out.add(v);
+  }
+  return out;
+}
+function parseCronJS(expr){
+  const fs=expr.trim().split(/\s+/).filter(Boolean);
+  if(fs.length!==5)throw new Error(`cron 需要 5 个字段（分 时 日 月 周），当前 ${fs.length} 个`);
+  return {
+    min:parseCronFieldJS(fs[0],0,59),hour:parseCronFieldJS(fs[1],0,23),
+    dom:parseCronFieldJS(fs[2],1,31),mon:parseCronFieldJS(fs[3],1,12),
+    dow:parseCronFieldJS(fs[4],0,6),
+    domStar:fs[2]==='*',dowStar:fs[4]==='*',
+  };
+}
+function cronNextJS(c,from){
+  const d=new Date(from.getTime());d.setSeconds(0,0);d.setMinutes(d.getMinutes()+1);
+  for(let i=0;i<4*366*24*60;i++){
+    if(c.min.has(d.getMinutes())&&c.hour.has(d.getHours())&&c.mon.has(d.getMonth()+1)){
+      const domOK=c.dom.has(d.getDate()),dowOK=c.dow.has(d.getDay());
+      const dayOK=(c.domStar&&c.dowStar)||(c.domStar?dowOK:c.dowStar?domOK:domOK||dowOK);
+      if(dayOK)return d;
+    }
+    d.setMinutes(d.getMinutes()+1);
+  }
+  return null;
+}
+function validateCron(quiet){
+  const hint=$('#cronHint'),expr=$('#scanCronInput').value.trim();
+  if(!hint)return true;
+  try{
+    const n=cronNextJS(parseCronJS(expr),new Date());
+    hint.textContent='表达式有效 · 下次触发 '+(n?n.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'（一年内不会触发）');
+    hint.style.color='var(--green)';
+    return true;
+  }catch(e){
+    if(!quiet){hint.textContent='表达式无效：'+e.message;hint.style.color='var(--red)';}
+    return false;
+  }
+}
+$('#scanCronInput').addEventListener('input',()=>validateCron());
+$('#saveStrategyBtn').onclick=async()=>{
+  if(!validateCron(true)){toast('cron 表达式无效，请先修正扫描计划');return;}
+  try{
+    const saved=await api('/api/strategy',{method:'PUT',body:strategy});
+    Object.keys(strategy).forEach(k=>delete strategy[k]);
+    Object.assign(strategy,JSON.parse(JSON.stringify(STRATEGY_DEFAULT)),saved);
+    strategyDirty=false;
+    syncStrategyControls();updateDynamic();
+    const el=$('#strategySaveState');
+    if(el)el.innerHTML='<span class="dot on"></span>已保存 · 引擎已按新配置运行';
+    toast('辅种策略已保存并生效');
+    syncState();
+  }catch(e){errToast(e);}
+};
+function onStrategyChange(key){
+  strategyDirty=true;
+  const el=$('#strategySaveState');
+  if(el)el.innerHTML='<span class="dot warn"></span>有未保存的修改';
+  if(key==='scanCron')validateCron();
+  updateDynamic();
+}
+function initStrategy(){
+  $$('#page-strategy [data-skey]').forEach(el=>{
+    const key=el.dataset.skey;
+    if(el.classList.contains('stepper')){
+      const valEl=el.querySelector('.st-val');
+      const render=()=>{
+        const v=getPath(strategy,key);
+        const suffix=key==='cacheTTL'?' h':key==='timeout'?' s':'';
+        valEl.textContent=(+el.dataset.step<1?(+v).toFixed(1):String(v))+suffix;
+      };
+      stepperRenderers.push(render);render();
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        let v=+getPath(strategy,key)+(+b.dataset.d)*(+el.dataset.step);
+        v=Math.min(+el.dataset.max,Math.max(+el.dataset.min,v));
+        v=+el.dataset.step<1?+v.toFixed(1):Math.round(v);
+        setPath(strategy,key,v);render();onStrategyChange(key);
+      });
+    }else if(el.type==='checkbox'){
+      el.checked=!!getPath(strategy,key);
+      el.addEventListener('change',()=>{setPath(strategy,key,el.checked);onStrategyChange(key);});
+    }else if(el.type==='range'){
+      el.value=getPath(strategy,key);
+      const lbl=$('#'+key+'Val');
+      const paint=()=>{if(lbl)lbl.textContent=el.value+(key==='minSize'?' GB':'%');};
+      paint();
+      el.addEventListener('input',()=>{setPath(strategy,key,+el.value);paint();onStrategyChange(key);});
+    }else{
+      el.value=getPath(strategy,key)??'';
+      const commit=()=>{
+        let v=el.value;
+        if(el.tagName==='SELECT'&&v!==''&&!isNaN(+v))v=+v;
+        setPath(strategy,key,v);onStrategyChange(key);
+      };
+      el.addEventListener('input',commit);
+      el.addEventListener('change',commit);
+    }
+  });
+  rebuildSourceOptions();validateCron(true);
+}
+function syncStrategyControls(){
+  $$('#page-strategy [data-skey]').forEach(el=>{
+    const key=el.dataset.skey;
+    if(el.classList.contains('stepper'))return;
+    if(el.type==='checkbox')el.checked=!!getPath(strategy,key);
+    else el.value=getPath(strategy,key)??'';
+  });
+  stepperRenderers.forEach(r=>r());
+  const ms=$('#minSizeVal');if(ms)ms.textContent=strategy.minSize+' GB';
+  rebuildSourceOptions();validateCron(true);
+}
+$('#resetStrategyBtn').onclick=()=>{
+  Object.keys(strategy).forEach(k=>delete strategy[k]);
+  Object.assign(strategy,JSON.parse(JSON.stringify(STRATEGY_DEFAULT)));
+  strategyDirty=true;
+  syncStrategyControls();updateDynamic();
+  const el=$('#strategySaveState');
+  if(el)el.innerHTML='<span class="dot warn"></span>已恢复默认 · 尚未保存';
+  toast('已恢复默认值，点击「保存」后生效');
+};
+$('#testNotifyBtn').onclick=async()=>{
+  const ch=['telegram','bark','webhook'].filter(k=>strategy.notify[k]);
+  if(!ch.length){toast('请先启用至少一个通知渠道');return;}
+  try{
+    const r=await api('/api/notify/test',{method:'POST'});
+    toast(`测试通知已发送至 ${r.channels}`);
+  }catch(e){errToast(e);}
+};
+/* ================= auth & user management ================= */
+const ROLE_LABEL={admin:'管理员',operator:'操作员',viewer:'只读'};
+const ROLE_CLS={admin:'violet',operator:'cyan',viewer:'gray'};
+const fmtDate=t=>new Date(t).toLocaleDateString('zh-CN');
+const fmtDT=t=>new Date(t).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+/* ---- auth screen ---- */
+let authMode='login';
+function setAuthMode(mode){
+  authMode=mode;
+  const reg=mode==='register';
+  $('#authBadge').innerHTML='<span class="dot on"></span>'+(reg?'首次安装':'欢迎回来');
+  $('#authTitle').textContent=reg?'创建管理员账户':'登录 PieceSync';
+  $('#authSub').textContent=reg?'这是本机首次运行 PieceSync，创建的管理员账户将拥有全部权限。':'使用已有账户登录辅种工作台。';
+  $('#authConfirmField').style.display=reg?'':'none';
+  $('#strengthWrap').style.display=reg?'':'none';
+  $('#strengthText').style.display=reg?'':'none';
+  $('#authSubmit').textContent=reg?'创建账户并进入':'登 录';
+  $('#authFoot').textContent=reg?'账户与密码哈希保存在服务端 SQLite 数据库':'新账户由管理员在「用户管理」中创建';
+  $('#authError').classList.remove('show');
+}
+function authError(msg){
+  const e=$('#authError');e.textContent=msg;e.classList.add('show');
+  const card=$('#authForm');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+}
+function passStrength(p){
+  let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
+  return Math.min(4,s);
+}
+$('#authPass').addEventListener('input',()=>{
+  const s=passStrength($('#authPass').value);
+  const bar=$('#strengthBar');
+  bar.style.width=(s/4*100)+'%';
+  bar.style.background=['var(--red)','var(--red)','var(--amber)','var(--cyan)','var(--green)'][s];
+  $('#strengthText').textContent=['建议混合大小写、数字与符号','强度：弱 · 至少 8 位','强度：弱','强度：中','强度：良好','强度：强'][s];
+});
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#authUser').value.trim(),pass=$('#authPass').value;
+  if(!/^[A-Za-z0-9_\-\u4e00-\u9fa5]{2,24}$/.test(name))return authError('用户名需为 2–24 位字母、数字、下划线或中文');
+  if(pass.length<8)return authError('密码至少 8 位');
+  if(authMode==='register'&&$('#authPass2').value!==pass)return authError('两次输入的密码不一致');
+  const btn=$('#authSubmit');btn.disabled=true;
+  try{
+    const u=await api('/api/auth/'+(authMode==='register'?'register':'login'),{method:'POST',
+      body:{name,pass,remember:$('#authRemember').checked}});
+    enterApp(u);
+  }catch(err){authError(err.message);}
+  finally{btn.disabled=false;}
+});
+/* ---- enter / leave ---- */
+let booted=false;
+function enterApp(u){
+  currentUser=u;
+  document.body.classList.add('authed');
+  document.body.dataset.role=u.role;
+  $('#bootSplash')?.remove();
+  $('#authScreen').classList.add('gone');
+  setTimeout(()=>{$('#authScreen').style.display='none';},650);
+  $('#userAvatar').textContent=u.name.slice(0,1).toUpperCase();
+  $('#userName').textContent=u.name;
+  $('#umName').textContent=u.name;
+  const rl=$('#umRole');rl.textContent=ROLE_LABEL[u.role];rl.className='badge '+ROLE_CLS[u.role];
+  $('#navUsers').style.display=u.role==='admin'?'':'none';
+  $('#umUsers').style.display=u.role==='admin'?'':'none';
+  if(!booted){booted=true;bootApp();}
+  toast('欢迎，'+u.name+' · '+ROLE_LABEL[u.role]);
+}
+$('#logoutBtn').onclick=async()=>{
+  try{await api('/api/auth/logout',{method:'POST'});}catch(e){}
+  location.reload();
+};
+$('#userChip').onclick=e=>{
+  if(e.target.closest('.um-item'))return;
+  $('#userMenu').classList.toggle('open');
+};
+document.addEventListener('click',e=>{if(!e.target.closest('#userChip'))$('#userMenu').classList.remove('open');});
+$('#umUsers').onclick=()=>{$('#userMenu').classList.remove('open');if(currentUser&&currentUser.role==='admin')$('#navUsers').click();};
+/* ---- users page ---- */
+function renderUsers(){
+  if(!currentUser||currentUser.role!=='admin'||!$('#usersTbody'))return;
+  $('#navUserCount').textContent=users.length;
+  $('#userCountBadge').textContent=users.length+' 个账户';
+  const tb=$('#usersTbody');
+  tb.innerHTML=users.map(u=>{
+    const self=u.id===currentUser.id;
+    return `<tr data-id="${u.id}">
+      <td><div class="u-cell"><span class="user-avatar sm">${esc(u.name.slice(0,1).toUpperCase())}</span><div><b>${esc(u.name)}</b>${self?' <span class="badge cyan">当前</span>':''}<div class="u-sub mono">${esc(u.id)}</div></div></div></td>
+      <td><select class="u-role" data-id="${u.id}">
+        <option value="admin" ${u.role==='admin'?'selected':''}>管理员</option>
+        <option value="operator" ${u.role==='operator'?'selected':''}>操作员</option>
+        <option value="viewer" ${u.role==='viewer'?'selected':''}>只读</option>
+      </select></td>
+      <td><label class="switch"><input type="checkbox" class="u-active" data-id="${u.id}" ${u.active?'checked':''} ${self?'disabled':''}><span class="track"></span><span class="knob"></span></label></td>
+      <td class="mono u-time">${fmtDate(u.created)}</td>
+      <td class="mono u-time">${u.lastLogin?fmtDT(u.lastLogin):'从未'}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="icon-btn u-reset" data-id="${u.id}" title="重置密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="14" r="4.4"/><path d="M11 11l8-8m-3 0h3v3"/></svg></button>
+        <button class="icon-btn del u-del" data-id="${u.id}" title="删除用户" ${self?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg></button>
+      </td></tr>`;
+  }).join('')||'<tr><td colspan="6"><div class="q-empty" style="border:none">暂无用户</div></td></tr>';
+  $$('.u-role').forEach(sel=>sel.onchange=async()=>{
+    const u=users.find(x=>x.id===sel.dataset.id);if(!u)return;
+    const old=u.role;
+    try{
+      await api('/api/users/'+u.id,{method:'PUT',body:{role:sel.value}});
+      toast(u.name+' 的角色已更新为 '+ROLE_LABEL[sel.value]);
+      await refreshUI();
+    }catch(e){sel.value=old;errToast(e);}
+  });
+  $$('.u-active').forEach(sw=>sw.onchange=async()=>{
+    const u=users.find(x=>x.id===sw.dataset.id);if(!u)return;
+    try{
+      await api('/api/users/'+u.id,{method:'PUT',body:{active:sw.checked}});
+      toast(u.name+(sw.checked?' 已启用':' 已禁用'));
+      await refreshUI();
+    }catch(e){sw.checked=!sw.checked;errToast(e);}
+  });
+  $$('.u-reset').forEach(b=>b.onclick=()=>openUserDrawer(users.find(x=>x.id===b.dataset.id),'reset'));
+  $$('.u-del').forEach(b=>b.onclick=async()=>{
+    const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+    if(!confirm(`删除用户「${u.name}」？`))return;
+    try{
+      await api('/api/users/'+u.id,{method:'DELETE'});
+      toast('已删除用户 '+u.name);
+      await refreshUI();
+    }catch(e){errToast(e);}
+  });
+  renderMeCard();renderAudit();
+}
+function renderMeCard(){
+  const u=currentUser;if(!u)return;
+  $('#meCard').innerHTML=`<div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.4-5.6 7-5.6s6.2 2 7 5.6"/></svg>当前账户</div>
+    <div class="me-row"><span class="user-avatar lg">${esc(u.name.slice(0,1).toUpperCase())}</span>
+      <div><b style="font-size:15px">${esc(u.name)}</b><div style="margin-top:5px"><span class="badge ${ROLE_CLS[u.role]}">${ROLE_LABEL[u.role]}</span></div></div>
+    </div>
+    <div class="me-kv">
+      <div><span>创建时间</span><b class="mono">${fmtDate(u.created)}</b></div>
+      <div><span>上次登录</span><b class="mono">${u.lastLogin?fmtDT(u.lastLogin):'—'}</b></div>
+      <div><span>账户存储</span><b class="mono">服务端 SQLite</b></div>
+    </div>`;
+}
+function renderAudit(){
+  const box=$('#auditList');if(!box)return;
+  box.innerHTML=audit.slice(0,12).map(a=>`<div class="audit-item"><span class="audit-dot"></span><div class="audit-body"><b>${esc(a.user)}</b> ${esc(a.action)}<div class="audit-time mono">${fmtDT(a.t)}</div></div></div>`).join('')
+  ||'<div class="q-empty">暂无审计记录</div>';
+}
+/* ---- user drawer ---- */
+let userEdit=null,userDrawerMode='add';
+function openUserDrawer(u,mode){
+  userEdit=u||null;userDrawerMode=mode||'add';
+  const reset=userDrawerMode==='reset';
+  $('#userDrawerTitle').textContent=reset?'重置密码':(u?'编辑用户':'添加用户');
+  $('#userDrawerSub').textContent=reset?'为 '+u.name+' 设置新密码，旧密码立即失效':'新账户可登录工作台，并按角色获得相应权限';
+  $('#uName').value=u?u.name:'';
+  $('#uName').disabled=!!u;
+  $('#uPass').value='';
+  $('#uPassLabel').textContent=reset?'新密码 *':'密码 *';
+  $('#uRole').value=u?u.role:'operator';
+  $('#uRoleField').style.display=reset?'none':'';
+  $('#uActiveRow').style.display='none';
+  $('#uActive').checked=u?u.active:true;
+  $('#userError').classList.remove('show');
+  openDrawer('#userDrawer');
+}
+$('#addUserBtn').onclick=()=>openUserDrawer(null,'add');
+$('#saveUserBtn').onclick=async()=>{
+  const err=m=>{const e=$('#userError');e.textContent=m;e.classList.add('show');};
+  const name=$('#uName').value.trim(),pass=$('#uPass').value;
+  if(userDrawerMode==='reset'){
+    if(pass.length<8)return err('新密码至少 8 位');
+    try{
+      await api('/api/users/'+userEdit.id,{method:'PUT',body:{password:pass}});
+      closeDrawers();
+      toast(userEdit.name+' 的密码已重置，旧会话已失效');
+      await refreshUI();
+    }catch(e){err(e.message);}
+    return;
+  }
+  if(!/^[A-Za-z0-9_\-\u4e00-\u9fa5]{2,24}$/.test(name))return err('用户名需为 2–24 位字母、数字、下划线或中文');
+  if(pass.length<8)return err('密码至少 8 位');
+  try{
+    await api('/api/users',{method:'POST',body:{name,pass,role:$('#uRole').value}});
+    closeDrawers();
+    toast('已创建用户 '+name);
+    await refreshUI();
+  }catch(e){err(e.message);}
+};
+/* ================= clock & boot ================= */
+function fmtCountdown(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  if(s>=86400)return Math.floor(s/86400)+' 天 '+String(Math.floor(s%86400/3600)).padStart(2,'0')+'h';
+  return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function clockTick(){
+  const cd=$('#scanCountdown');
+  if(!cd)return;
+  if(!strategy.autoScan){cd.textContent='已关闭';return;}
+  if(!nextScanAt){cd.textContent='待扫描';return;}
+  cd.textContent=fmtCountdown(nextScanAt-Date.now());
+}
+async function bootApp(){
+  renderSites();renderClients();renderTasks();renderHitBars();renderActivity();renderEventLog();
+  initStrategy();renderUsers();updateDynamic();applyRunningUI();
+  await syncState();
+  clockTick();
+  setInterval(clockTick,1000);
+  setInterval(syncState,2000);
+}
+function revealAuth(){
+  $('#bootSplash')?.remove();
+  $('#authScreen').classList.remove('preboot');
+}
+(async function initAuth(){
+  try{
+    const st=await api('/api/auth/status');
+    if(st.installed){
+      try{
+        const me=await api('/api/auth/me');
+        enterApp(me);
+        return;
+      }catch(e){}
+      setAuthMode('login');
+      revealAuth();
+    }else{
+      setAuthMode('register');
+      revealAuth();
+    }
+  }catch(e){
+    setAuthMode('login');
+    authError('无法连接服务端：'+e.message);
+    revealAuth();
+  }
+})();
+})();
+</script>
+</body>
+</html>

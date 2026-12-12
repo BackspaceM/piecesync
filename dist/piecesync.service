@@ -1,0 +1,17 @@
+[Unit]
+Description=PieceSync cross-seed workbench
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/piecesync
+Environment=PORT=10010
+Environment=DB_PATH=/opt/piecesync/piecesync.db
+Environment=TZ=Asia/Shanghai
+ExecStart=/opt/piecesync/piecesync
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
