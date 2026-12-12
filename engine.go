@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"golang.org/x/net/proxy"
 )
 
 func esc(s string) string { return html.EscapeString(s) }
@@ -1166,6 +1168,48 @@ func (e *Engine) Snapshot() map[string]any {
 }
 
 /* ---------- notifications ---------- */
+
+// notifyHTTPClient 按配置的代理地址构造通知专用 HTTP client。
+// 支持 http://host:port、https://host:port、socks5://host:port（可带 user:pass@），
+// 也兼容 socks5h://（走代理侧 DNS）。留空或解析失败时回退到直连 client。
+func notifyHTTPClient(proxyURL string, fallback *http.Client, timeout time.Duration) *http.Client {
+	proxyURL = strings.TrimSpace(proxyURL)
+	if proxyURL == "" {
+		return fallback
+	}
+	tr := &http.Transport{}
+	if strings.HasPrefix(proxyURL, "socks5://") || strings.HasPrefix(proxyURL, "socks5h://") {
+		u, err := url.Parse(proxyURL)
+		if err != nil {
+			return fallback
+		}
+		var auth *proxy.Auth
+		if u.User != nil {
+			pw, _ := u.User.Password()
+			auth = &proxy.Auth{User: u.User.Username(), Password: pw}
+		}
+		d, err := proxy.SOCKS5("tcp", u.Host, auth, proxy.Direct)
+		if err != nil {
+			return fallback
+		}
+		if dc, ok := d.(proxy.ContextDialer); ok {
+			tr.DialContext = dc.DialContext
+		} else {
+			tr.Dial = d.Dial
+		}
+	} else {
+		if !strings.Contains(proxyURL, "://") {
+			proxyURL = "http://" + proxyURL
+		}
+		u, err := url.Parse(proxyURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+			return fallback
+		}
+		tr.Proxy = http.ProxyURL(u)
+	}
+	return &http.Client{Timeout: timeout, Transport: tr}
+}
+
 func (e *Engine) notify(ev, msg string) {
 	st := e.st.snapshotStrategy()
 	evs, _ := st["notifyEvents"].(map[string]any)
@@ -1182,13 +1226,15 @@ func (e *Engine) notify(ev, msg string) {
 	tgToken := str(n["telegramToken"], "")
 	barkKey := str(n["barkKey"], "")
 	whURL := str(n["webhookUrl"], "")
+	proxyURL := str(n["proxy"], "")
+	hc := notifyHTTPClient(proxyURL, e.hc, 12*time.Second)
 	go func() {
 		if wh && whURL != "" {
 			body, _ := jsonMarshalNoEsc(map[string]any{"event": ev, "msg": msg, "ts": time.Now().Unix()})
 			req, err := http.NewRequest("POST", whURL, bytes.NewReader(body))
 			if err == nil {
 				req.Header.Set("Content-Type", "application/json")
-				if resp, err := e.hc.Do(req); err == nil {
+				if resp, err := hc.Do(req); err == nil {
 					resp.Body.Close()
 				}
 			}
@@ -1198,14 +1244,14 @@ func (e *Engine) notify(ev, msg string) {
 			if token != "" && chat != "" {
 				api := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", token)
 				form := url.Values{"chat_id": {chat}, "text": {"[piecesync] " + msg}}
-				if resp, err := e.hc.PostForm(api, form); err == nil {
+				if resp, err := hc.PostForm(api, form); err == nil {
 					resp.Body.Close()
 				}
 			}
 		}
 		if bark && barkKey != "" {
 			u := "https://api.day.app/" + url.PathEscape(barkKey) + "/" + url.PathEscape("[piecesync] "+msg)
-			if resp, err := e.hc.Get(u); err == nil {
+			if resp, err := hc.Get(u); err == nil {
 				resp.Body.Close()
 			}
 		}
@@ -1219,12 +1265,17 @@ func (e *Engine) TestNotify() ([]string, error) {
 	n, _ := st["notify"].(map[string]any)
 	msg := "PieceSync 测试通知"
 	var chans, errs []string
+	proxyURL := str(n["proxy"], "")
+	hc := notifyHTTPClient(proxyURL, e.hc, 12*time.Second)
+	if strings.TrimSpace(proxyURL) != "" && hc == e.hc {
+		errs = append(errs, "代理地址无效，已按直连尝试: "+proxyURL)
+	}
 	if boolv(n["telegram"], false) {
 		token, chat := splitTelegram(str(n["telegramToken"], ""))
 		if token != "" && chat != "" {
 			api := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", token)
 			form := url.Values{"chat_id": {chat}, "text": {"[piecesync] " + msg}}
-			if resp, err := e.hc.PostForm(api, form); err != nil {
+			if resp, err := hc.PostForm(api, form); err != nil {
 				errs = append(errs, "Telegram 发送失败: "+err.Error())
 			} else {
 				resp.Body.Close()
@@ -1238,7 +1289,7 @@ func (e *Engine) TestNotify() ([]string, error) {
 		key := str(n["barkKey"], "")
 		if key != "" {
 			u := "https://api.day.app/" + url.PathEscape(key) + "/" + url.PathEscape("[piecesync] "+msg)
-			if resp, err := e.hc.Get(u); err != nil {
+			if resp, err := hc.Get(u); err != nil {
 				errs = append(errs, "Bark 发送失败: "+err.Error())
 			} else {
 				resp.Body.Close()
@@ -1255,7 +1306,7 @@ func (e *Engine) TestNotify() ([]string, error) {
 			req, err := http.NewRequest("POST", wh, bytes.NewReader(body))
 			if err == nil {
 				req.Header.Set("Content-Type", "application/json")
-				if resp, err := e.hc.Do(req); err != nil {
+				if resp, err := hc.Do(req); err != nil {
 					errs = append(errs, "Webhook 发送失败: "+err.Error())
 				} else {
 					resp.Body.Close()

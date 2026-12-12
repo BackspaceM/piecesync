@@ -504,6 +504,7 @@
             <div class="field"><input type="text" data-skey="notify.barkKey" class="mono" placeholder="Bark Key"></div>
             <div class="toggle-row"><div class="tr-text"><div class="tr-name">Webhook</div></div><label class="switch"><input type="checkbox" data-skey="notify.webhook"><span class="track"></span><span class="knob"></span></label></div>
             <div class="field"><input type="text" data-skey="notify.webhookUrl" class="mono" placeholder="https://…"></div>
+            <div class="field"><label class="f">通知代理</label><input type="text" data-skey="notify.proxy" class="mono" placeholder="socks5://127.0.0.1:1080"><div class="hint">Telegram 在国内需走代理。支持 http:// 、https:// 、socks5:// 、socks5h://，可带 user:pass@；留空则直连。对所有通知渠道生效。</div></div>
             <label class="f" style="margin-top:6px">触发事件</label>
             <div class="chip-row" style="margin-bottom:12px">
               <label class="chip" style="cursor:pointer"><input type="checkbox" data-skey="notifyEvents.hit" style="margin-right:5px">命中</label>
@@ -846,7 +847,7 @@ const STRATEGY_DEFAULT={
   exclude:'sample\ntrailer\ntc\ncam',categories:'',
   maxSites:3,autoRetry:true,retryCount:3,
   verifyMode:'skip',addPaused:false,categoryTpl:'CrossSeed-{site}',tagTpl:'piecesync,{site}',
-  notify:{telegram:false,bark:false,webhook:false,telegramToken:'',barkKey:'',webhookUrl:''},
+  notify:{telegram:false,bark:false,webhook:false,telegramToken:'',barkKey:'',webhookUrl:'',proxy:''},
   notifyEvents:{hit:true,done:true,fail:true,throttle:false,scan:true},
   maskKeys:true,logDays:30,timeout:15,
 };

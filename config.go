@@ -51,7 +51,7 @@ func maskStrategySecrets(m map[string]any) map[string]any {
 	for k, v := range n {
 		nc[k] = v
 	}
-	for _, key := range []string{"telegramToken", "barkKey", "webhookUrl"} {
+	for _, key := range []string{"telegramToken", "barkKey", "webhookUrl", "proxy"} {
 		if s, ok := nc[key].(string); ok && s != "" {
 			nc[key] = maskedSecret
 		}
@@ -206,7 +206,7 @@ func defaultStrategy() map[string]any {
 		"tagTpl":       "piecesync,{site}",
 		"notify": map[string]any{
 			"telegram": false, "bark": false, "webhook": false,
-			"telegramToken": "", "barkKey": "", "webhookUrl": "",
+			"telegramToken": "", "barkKey": "", "webhookUrl": "", "proxy": "",
 		},
 		"notifyEvents": map[string]any{
 			"hit": true, "done": true, "fail": true, "throttle": false, "scan": true,

@@ -12,30 +12,24 @@
 
 ## 在 LXC 上直接运行（无需 Docker）
 
-程序是纯 Go 静态二进制（CGO 关闭），不依赖任何系统库。`dist/` 目录已提供 `linux-amd64` 与 `linux-arm64` 两个版本，在 LXC 内执行 `uname -m` 确认架构（x86_64 → amd64，aarch64 → arm64）。
+仓库里 `dist/` 已带编译好的静态二进制（`linux-amd64`、`linux-arm64`）和 systemd 服务文件。直接在 LXC 上拉取即可：
 
 ```bash
-# 1. 在 Mac 上拷贝二进制（二选一，按架构）
-scp dist/piecesync-linux-amd64 root@10.0.0.13:/opt/piecesync/piecesync
-# scp dist/piecesync-linux-arm64 root@10.0.0.13:/opt/piecesync/piecesync
-scp dist/piecesync.service dist/start.sh root@10.0.0.13:/opt/piecesync/
-```
+git clone https://github.com/BackspaceM/piecesync.git /opt/piecesync
+cd /opt/piecesync
 
-```bash
-# 2. 在 LXC 内
-cd /opt/piecesync && chmod +x piecesync start.sh
+# 按架构选二进制：x86_64 → amd64，aarch64 → arm64
+cp dist/piecesync-linux-amd64 piecesync        # arm64 用 dist/piecesync-linux-arm64
+chmod +x piecesync
 
-# 有 systemd：
-cp piecesync.service /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now piecesync
+# 创建服务并启动
+cp dist/piecesync.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now piecesync
 systemctl status piecesync
-
-# 没有 systemd：
-./start.sh
-# 开机自启可加一条 cron：@reboot /opt/piecesync/start.sh
 ```
 
-浏览器打开 `http://10.0.0.13:10010`，首次访问创建管理员账户。数据库文件在 `/opt/piecesync/piecesync.db`，备份时拷贝它或使用界面里的「导出配置」。
+浏览器打开 `http://<LXC-IP>:10010`，首次访问创建管理员账户。数据库在 `/opt/piecesync/piecesync.db`。更新时 `git pull` 后替换二进制并 `systemctl restart piecesync`。
 
 ## 在 Docker 中部署
 
@@ -111,7 +105,7 @@ PORT=10010 DB_PATH=piecesync.db ./piecesync
    - **HDWing**：接口地址自动填好，只填 Passkey。
    - **自定义 API**（高级）：才需要配置请求方法 / 鉴权 / 请求体模板 / 响应字段映射，可用样例响应测试。
    判断站点是否支持：浏览器访问 `https://域名/api/pieces-hash`，返回 405 表示支持，404 表示不支持。
-3. **辅种策略**：设置扫描 cron（5 段表达式，服务端到点自动扫描）、最小体积、排除关键词、分类/标签模板与通知渠道，点「保存」生效。
+3. **辅种策略**：设置扫描 cron（5 段表达式，服务端到点自动扫描）、最小体积、排除关键词、分类/标签模板与通知渠道，点「保存」生效。Telegram 在国内需走代理：在「通知代理」填 `socks5://host:port` 或 `http://host:port`（支持 `user:pass@`），对所有通知渠道生效，留空则直连。点「测试通知」可验证连通性。
 4. **辅种任务**：左侧选择扫描来源（全部启用的下载器或指定某一个）后点「立即扫描」；任务会依次经过 计算哈希 → 站点查询 → 匹配 → 下载种子 → 注入做种。列表可按下载器来源 + 状态（全部 / 进行中 / 做种中 / 未匹配 / 已暂停 / 失败）组合过滤，点开任意任务可查看每步时间线与 pieces-hash。
 
 被站点限速（429 或配置的关键词）时，该站点的队列进入指数退避，任务自动重排，其他站点不受影响。

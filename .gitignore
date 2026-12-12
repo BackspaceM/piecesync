@@ -6,10 +6,6 @@
 *.db-shm
 *.bak-*
 
-# 二进制发布包（源码仓库不提交，从 Releases 或 dist 脚本获取）
-dist/piecesync-linux-amd64
-dist/piecesync-linux-arm64
-
 # 系统与编辑器文件
 .DS_Store
 *.swp
