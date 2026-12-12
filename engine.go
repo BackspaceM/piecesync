@@ -19,6 +19,25 @@ import (
 
 func esc(s string) string { return html.EscapeString(s) }
 
+// recordError 把失败原因按「任务 + 站点 + 阶段」结构化存档，供任务详情逐条回看。
+// stage：hash（读种/指纹）、query（站点查询）、dl（下载/注入）。
+func (e *Engine) recordError(taskID int64, siteID, stage, msg string) {
+	if taskID <= 0 {
+		return
+	}
+	name := ""
+	if t, err := e.db.taskByID(taskID); err == nil {
+		name = t.Name
+	}
+	siteName := siteID
+	if siteID != "" {
+		if s, ok := siteByID(e.st.snapshotSites(), siteID); ok {
+			siteName = s.Name
+		}
+	}
+	e.db.logTaskError(taskID, name, siteID, siteName, stage, msg)
+}
+
 type queryJob struct {
 	TaskID   int64
 	SiteID   string
@@ -323,6 +342,7 @@ func (e *Engine) runHashing(taskID int64) {
 			e.db.setTaskStatus(taskID, "failed", 0)
 			e.db.logEvent("hash", fmt.Sprintf("计算指纹时内部错误: %v", r), "info")
 			e.db.logActivity("计算指纹时发生内部错误（已恢复）", "var(--red)")
+			e.recordError(taskID, "", "hash", fmt.Sprintf("内部错误：%v", r))
 		}
 		e.mu.Lock()
 		if e.activeHash > 0 {
@@ -337,6 +357,7 @@ func (e *Engine) runHashing(taskID int64) {
 	fail := func(msg string) {
 		e.db.setTaskStatus(taskID, "failed", 0)
 		e.db.logActivity(fmt.Sprintf("<b>%s</b> 读取种子失败：%s", esc(shortName(t.Name)), esc(msg)), "var(--red)")
+		e.recordError(taskID, "", "hash", msg)
 		e.notify("fail", shortName(t.Name)+" 读取种子失败："+msg)
 	}
 	clients := e.st.snapshotClients()
@@ -410,6 +431,7 @@ func (e *Engine) runQuery(j *queryJob) {
 			e.db.setTaskStatus(j.TaskID, "failed", 0)
 			e.db.logEvent("hash", fmt.Sprintf("查询站点时内部错误: %v", r), "info")
 			e.db.logActivity("站点查询时发生内部错误（已恢复）", "var(--red)")
+			e.recordError(j.TaskID, j.SiteID, "query", fmt.Sprintf("内部错误：%v", r))
 		}
 		e.mu.Lock()
 		if e.activeQuery[j.SiteID] > 0 {
@@ -457,6 +479,7 @@ func (e *Engine) runQuery(j *queryJob) {
 			e.qState(e.qHash, site.ID).Miss++
 			e.mu.Unlock()
 			e.db.logEvent("hash", fmt.Sprintf("%s 连续限速 %d 次，放弃本次查询", site.Name, j.Throttle), "info")
+			e.recordError(j.TaskID, site.ID, "query", fmt.Sprintf("连续限速 %d 次，放弃查询", j.Throttle))
 			e.queryMissed(j)
 			return
 		}
@@ -475,6 +498,7 @@ func (e *Engine) runQuery(j *queryJob) {
 			j.Attempt++
 			e.queries = append(e.queries, j)
 			e.db.logEvent("hash", fmt.Sprintf("查询失败将重试（%s · 第 %d 次）：%v", site.Name, j.Attempt, err), "info")
+			e.recordError(j.TaskID, site.ID, "query", fmt.Sprintf("第 %d 次查询失败：%v", j.Attempt, err))
 			e.mu.Unlock()
 			return
 		}
@@ -482,6 +506,7 @@ func (e *Engine) runQuery(j *queryJob) {
 		e.qState(e.qHash, site.ID).Miss++
 		e.mu.Unlock()
 		e.db.logEvent("hash", fmt.Sprintf("%s 查询失败：%v", site.Name, err), "info")
+		e.recordError(j.TaskID, site.ID, "query", err.Error())
 		e.queryMissed(j)
 		return
 	}
@@ -548,6 +573,7 @@ func (e *Engine) runDL(j *dlJob) {
 			e.db.setTaskStatus(j.TaskID, "failed", 0)
 			e.db.logEvent("dl", fmt.Sprintf("注入种子时内部错误: %v", r), "info")
 			e.db.logActivity("种子注入时发生内部错误（已恢复）", "var(--red)")
+			e.recordError(j.TaskID, j.SiteID, "dl", fmt.Sprintf("内部错误：%v", r))
 		}
 		e.mu.Lock()
 		if e.activeDLOf[j.SiteID] > 0 {
@@ -625,12 +651,25 @@ func (e *Engine) runDL(j *dlJob) {
 	opts := e.buildAddOpts(st, cl, site, t)
 	addCtx, cancel2 := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel2()
-	if err := d.Add(addCtx, raw, opts); err != nil {
+	added, err := d.Add(addCtx, raw, opts)
+	if err != nil {
 		e.retryOrFailDL(j, err)
 		return
 	}
 	// 记录注入回源下载器的种子 infohash，扫描时跳过，杜绝辅种种子反复重建任务（套娃）
 	e.db.markInjected(cl.ID, ti.InfoHash)
+	if !added {
+		// 种子其实已在下载器中（qB/TR/Deluge 的重复注入返回成功但未新增）：
+		// 标记做种即可，不虚报"新注入"、不计命中、不发通知。
+		e.db.setTaskStatus(t.ID, "seeding", 100)
+		e.mu.Lock()
+		qs := e.qState(e.qDL, site.ID)
+		qs.Processed++
+		e.markClientOKLocked(cl.ID, 0)
+		e.mu.Unlock()
+		e.db.logActivity(fmt.Sprintf("<b>%s</b> 已在 %s 做种，无需重复注入", esc(shortName(t.Name)), esc(cl.Name)), "var(--dim)")
+		return
+	}
 	paused := opts.Paused
 	status := "seeding"
 	if paused {
@@ -672,6 +711,7 @@ func (e *Engine) retryOrFailDL(j *dlJob, err error) {
 		e.dls = append(e.dls, j)
 		e.mu.Unlock()
 		e.db.logEvent("dl", fmt.Sprintf("注入失败将重试（第 %d 次）：%v", j.Attempt, err), "info")
+		e.recordError(j.TaskID, j.SiteID, "dl", fmt.Sprintf("第 %d 次注入失败：%v", j.Attempt, err))
 		return
 	}
 	e.mu.Unlock()
@@ -686,6 +726,7 @@ func (e *Engine) dlFailed(j *dlJob, msg string) {
 	t, _ := e.db.taskByID(j.TaskID)
 	e.db.logActivity(fmt.Sprintf("<b>%s</b> 辅种失败：%s", esc(shortName(t.Name)), esc(msg)), "var(--red)")
 	e.db.logEvent("dl", "注入失败："+msg, "info")
+	e.recordError(j.TaskID, j.SiteID, "dl", msg)
 	e.notify("fail", shortName(t.Name)+" 辅种失败："+msg)
 }
 
@@ -1041,6 +1082,7 @@ func (e *Engine) ResumeTask(id int64) error {
 
 func (e *Engine) DeleteTask(id int64) {
 	e.db.deleteTask(id)
+	e.db.clearTaskErrors(id)
 	e.mu.Lock()
 	e.queries = filterQueries(e.queries, id)
 	e.dls = filterDLs(e.dls, id)
@@ -1070,6 +1112,7 @@ func (e *Engine) ClearTasks() {
 	}
 	e.mu.Unlock()
 	e.db.clearTasks()
+	e.db.clearAllTaskErrors()
 }
 
 func filterQueries(in []*queryJob, id int64) []*queryJob {

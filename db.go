@@ -37,6 +37,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_tasks_src ON tasks(src_client, src_hash);
 CREATE TABLE IF NOT EXISTS injected(client TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY(client, hash));
 CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, html TEXT NOT NULL, color TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, queue TEXT NOT NULL, msg TEXT NOT NULL, type TEXT NOT NULL);
+-- 结构化失败日志：按任务 + 站点记录每个阶段的失败原因，供任务详情回看
+CREATE TABLE IF NOT EXISTS task_errors(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, task_id INTEGER NOT NULL,
+  task_name TEXT NOT NULL DEFAULT '', site_id TEXT NOT NULL DEFAULT '', site_name TEXT NOT NULL DEFAULT '',
+  stage TEXT NOT NULL, msg TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_task_errors_task ON task_errors(task_id);
 `
 	if _, err := sdb.Exec(schema); err != nil {
 		return nil, fmt.Errorf("schema: %w", err)
@@ -404,4 +409,70 @@ func (d *DB) eventList(n int) []EventEntry {
 		}
 	}
 	return out
+}
+
+/* ---------- task errors (结构化失败日志) ---------- */
+type TaskError struct {
+	Time     int64  `json:"t"`
+	TaskID   int64  `json:"taskId"`
+	TaskName string `json:"taskName"`
+	SiteID   string `json:"siteId"`
+	SiteName string `json:"siteName"`
+	Stage    string `json:"stage"`
+	Msg      string `json:"msg"`
+}
+
+// logTaskError 记录某任务在某阶段、某站点的失败原因。
+// 每个任务最多保留 100 条，全局最多保留 3000 条，避免长期运行无限膨胀。
+func (d *DB) logTaskError(taskID int64, taskName, siteID, siteName, stage, msg string) {
+	if taskID <= 0 {
+		return
+	}
+	d.sql.Exec(`INSERT INTO task_errors(ts,task_id,task_name,site_id,site_name,stage,msg) VALUES(?,?,?,?,?,?,?)`,
+		nowUnix(), taskID, taskName, siteID, siteName, stage, msg)
+	d.sql.Exec(`DELETE FROM task_errors WHERE task_id=? AND id NOT IN (SELECT id FROM task_errors WHERE task_id=? ORDER BY id DESC LIMIT 100)`, taskID, taskID)
+	d.sql.Exec(`DELETE FROM task_errors WHERE id NOT IN (SELECT id FROM task_errors ORDER BY id DESC LIMIT 3000)`)
+}
+
+func (d *DB) taskErrorsFor(taskID int64) []TaskError {
+	rows, err := d.sql.Query(`SELECT ts,task_id,task_name,site_id,site_name,stage,msg FROM task_errors WHERE task_id=? ORDER BY id DESC LIMIT 100`, taskID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	out := []TaskError{}
+	for rows.Next() {
+		var e TaskError
+		if rows.Scan(&e.Time, &e.TaskID, &e.TaskName, &e.SiteID, &e.SiteName, &e.Stage, &e.Msg) == nil {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// recentTaskErrors 返回全局最近的失败记录，供事件日志统一检索（站点名/种子名）。
+func (d *DB) recentTaskErrors(n int) []TaskError {
+	rows, err := d.sql.Query(`SELECT ts,task_id,task_name,site_id,site_name,stage,msg FROM task_errors ORDER BY id DESC LIMIT ?`, n)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	out := []TaskError{}
+	for rows.Next() {
+		var e TaskError
+		if rows.Scan(&e.Time, &e.TaskID, &e.TaskName, &e.SiteID, &e.SiteName, &e.Stage, &e.Msg) == nil {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+func (d *DB) clearTaskErrors(taskID int64) {
+	d.sql.Exec(`DELETE FROM task_errors WHERE task_id=?`, taskID)
+	d.compact()
+}
+
+func (d *DB) clearAllTaskErrors() {
+	d.sql.Exec(`DELETE FROM task_errors`)
+	d.compact()
 }

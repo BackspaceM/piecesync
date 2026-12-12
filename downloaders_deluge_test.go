@@ -12,7 +12,10 @@ import (
 
 func TestDelugeClient(t *testing.T) {
 	const hash = "0123456789abcdef0123456789abcdef01234567"
-	filedump := base64.StdEncoding.EncodeToString([]byte("fake-torrent-bytes"))
+	// 构造一个合法的种子，Add 需要解析 infohash 做重复注入判断
+	info := "d4:name4:test6:lengthi1024e6:pieces" + bencodeString(string(make([]byte, 20))) + "e"
+	torrentBytes := []byte("d4:info" + info + "e")
+	filedump := base64.StdEncoding.EncodeToString(torrentBytes)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/json" {
@@ -33,6 +36,14 @@ func TestDelugeClient(t *testing.T) {
 		case "daemon.get_version":
 			result = "2.1.1"
 		case "core.get_torrents_status":
+			// Add 前的重复检查带 hash filter，返回空表示种子不存在；List 用空 filter 返回种子
+			filtered := len(req.Params) > 0
+			if filtered {
+				if f, ok := req.Params[0].(map[string]any); ok && len(f) > 0 {
+					result = map[string]any{}
+					break
+				}
+			}
 			result = map[string]any{
 				hash: map[string]any{"name": "test", "hash": hash, "total_size": 1024,
 					"progress": 1.0, "save_path": "/data", "state": "Seeding", "time_added": 123},
@@ -66,12 +77,13 @@ func TestDelugeClient(t *testing.T) {
 	}
 
 	torrent, err := c.TorrentFile(ctx, hash)
-	if err != nil || string(torrent) != "fake-torrent-bytes" {
+	if err != nil || string(torrent) != string(torrentBytes) {
 		t.Fatalf("TorrentFile: %q err=%v", torrent, err)
 	}
 
-	if err := c.Add(ctx, torrent, AddOpts{SavePath: "/data", SkipCheck: true}); err != nil {
-		t.Fatalf("Add: %v", err)
+	added, err := c.Add(ctx, torrent, AddOpts{SavePath: "/data", SkipCheck: true})
+	if err != nil || !added {
+		t.Fatalf("Add: added=%v err=%v", added, err)
 	}
 	if !canExport(Client{Type: "Deluge"}) {
 		t.Fatal("canExport(Deluge) = false")

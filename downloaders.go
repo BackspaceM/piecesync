@@ -46,7 +46,9 @@ type Downloader interface {
 	Test(ctx context.Context) (version, api string, err error)
 	List(ctx context.Context) ([]RemoteTorrent, error)
 	TorrentFile(ctx context.Context, hash string) ([]byte, error)
-	Add(ctx context.Context, torrent []byte, opts AddOpts) error
+	// Add 注入种子。返回 (added, err)：added=true 表示本次真正新增；
+	// added=false, err=nil 表示种子已存在于下载器（重复注入被忽略），不应算作新命中。
+	Add(ctx context.Context, torrent []byte, opts AddOpts) (added bool, err error)
 }
 
 var errUnsupported = errors.New("该下载器暂未支持自动辅种，请改用 qBittorrent / Transmission / Deluge")
@@ -298,15 +300,25 @@ func (q *qbClient) TorrentFile(ctx context.Context, hash string) ([]byte, error)
 	return nil, errors.New("qBittorrent 导出种子为空")
 }
 
-func (q *qbClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
-	if err := q.login(ctx); err != nil {
-		return err
+func (q *qbClient) Add(ctx context.Context, torrent []byte, o AddOpts) (bool, error) {
+	info, err := parseTorrent(torrent)
+	if err != nil {
+		return false, err
+	}
+	// qBittorrent 对已存在的种子仍返回 200 Ok.，必须事前按 infohash 精确判断，避免虚报"新增"。
+	if existing, e := q.get(ctx, "/api/v2/torrents/info?hashes="+url.QueryEscape(info.InfoHash)); e == nil {
+		var arr []struct {
+			Hash string `json:"hash"`
+		}
+		if json.Unmarshal(existing, &arr) == nil && len(arr) > 0 {
+			return false, nil
+		}
 	}
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
 	fw, err := mw.CreateFormFile("torrents", "crossseed.torrent")
 	if err != nil {
-		return err
+		return false, err
 	}
 	fw.Write(torrent)
 	fields := map[string]string{
@@ -328,13 +340,13 @@ func (q *qbClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
 	mw.Close()
 	req, err := http.NewRequestWithContext(ctx, "POST", q.base+"/api/v2/torrents/add", &buf)
 	if err != nil {
-		return err
+		return false, err
 	}
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	req.Header.Set("Referer", q.base)
 	resp, err := q.hc.Do(req)
 	if err != nil {
-		return fmt.Errorf("添加种子失败: %v", err)
+		return false, fmt.Errorf("添加种子失败: %v", err)
 	}
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
@@ -342,15 +354,15 @@ func (q *qbClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
 		q.mu.Lock()
 		q.ok = false
 		q.mu.Unlock()
-		return errors.New("qBittorrent 认证失效，请重试")
+		return false, errors.New("qBittorrent 认证失效，请重试")
 	}
 	if resp.StatusCode == 415 {
-		return errors.New("添加被拒绝：站点种子文件无效")
+		return false, errors.New("添加被拒绝：站点种子文件无效")
 	}
 	if resp.StatusCode >= 400 || strings.Contains(string(b), "Fails") {
-		return fmt.Errorf("添加被拒绝: %s", strings.TrimSpace(string(b)))
+		return false, fmt.Errorf("添加被拒绝: %s", strings.TrimSpace(string(b)))
 	}
-	return nil
+	return true, nil
 }
 
 /* ---------- Transmission ---------- */
@@ -493,7 +505,7 @@ func (t *trClient) TorrentFile(ctx context.Context, hash string) ([]byte, error)
 	return torrentFileFromDir(t.dir, hash)
 }
 
-func (t *trClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
+func (t *trClient) Add(ctx context.Context, torrent []byte, o AddOpts) (bool, error) {
 	args := map[string]any{
 		"metainfo": base64.StdEncoding.EncodeToString(torrent),
 		"paused":   o.Paused,
@@ -508,11 +520,18 @@ func (t *trClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
 		TorrentAdded struct {
 			ID int `json:"id"`
 		} `json:"torrent-added"`
+		TorrentDuplicate struct {
+			ID int `json:"id"`
+		} `json:"torrent-duplicate"`
 	}
 	if err := t.rpc(ctx, "torrent-add", args, &out); err != nil {
-		return err
+		return false, err
 	}
-	return nil
+	// Transmission 对已存在的种子返回 torrent-duplicate，不算新增。
+	if out.TorrentAdded.ID == 0 {
+		return false, nil
+	}
+	return true, nil
 }
 
 /* ---------- Deluge ---------- */
@@ -706,7 +725,17 @@ func (d *delugeClient) TorrentFile(ctx context.Context, hash string) ([]byte, er
 	return nil, errors.New("Deluge 导出种子失败，可在设置中填写本地种子目录作为兜底")
 }
 
-func (d *delugeClient) Add(ctx context.Context, torrent []byte, o AddOpts) error {
+func (d *delugeClient) Add(ctx context.Context, torrent []byte, o AddOpts) (bool, error) {
+	info, err := parseTorrent(torrent)
+	if err != nil {
+		return false, err
+	}
+	// Deluge 重复添加会返回已有 ID，事前按 infohash 精确判断是否已存在。
+	var existing map[string]any
+	filter := map[string]any{"hash": info.InfoHash}
+	if e := d.rpc(ctx, "core.get_torrents_status", []any{filter, []string{"hash"}}, &existing); e == nil && len(existing) > 0 {
+		return false, nil
+	}
 	opts := map[string]any{
 		"paused":    o.Paused,
 		"save_path": o.SavePath,
@@ -723,7 +752,7 @@ func (d *delugeClient) Add(ctx context.Context, torrent []byte, o AddOpts) error
 	params := []any{"crossseed.torrent", base64.StdEncoding.EncodeToString(torrent), opts}
 	var id string
 	if err := d.rpc(ctx, "core.add_torrent_file", params, &id); err != nil {
-		return err
+		return false, err
 	}
-	return nil
+	return true, nil
 }

@@ -202,7 +202,7 @@ func defaultStrategy() map[string]any {
 		"retryCount":   3,
 		"verifyMode":   "skip",
 		"addPaused":    false,
-		"categoryTpl":  "CrossSeed-{site}",
+		"categoryTpl":  "",
 		"tagTpl":       "piecesync,{site}",
 		"notify": map[string]any{
 			"telegram": false, "bark": false, "webhook": false,
@@ -238,6 +238,11 @@ func newStore(db *DB) *Store {
 	var st map[string]any
 	if db.kvGet("strategy", &st) {
 		s.strategy = deepMerge(defaultStrategy(), st)
+		// 迁移：旧默认分类模板改为留空，不动用户自定义的值。
+		if cat, ok := s.strategy["categoryTpl"].(string); ok && cat == "CrossSeed-{site}" {
+			s.strategy["categoryTpl"] = ""
+			db.kvSet("strategy", s.strategy)
+		}
 	}
 	return s
 }

@@ -43,6 +43,7 @@ func (a *App) handleState(w http.ResponseWriter, r *http.Request) {
 	snap["queuesCfg"] = a.st.snapshotQueues()
 	snap["activity"] = a.db.activityList(30)
 	snap["events"] = a.db.eventList(50)
+	snap["taskErrors"] = a.db.recentTaskErrors(50)
 	snap["stats"] = map[string]any{
 		"matched": matched, "todayHit": todayHit,
 		"volume": volume / 1024.0,
@@ -527,7 +528,7 @@ func (a *App) handleTasksClear(w http.ResponseWriter, r *http.Request) {
 		a.db.clearInjected()
 		note += "及辅种标记"
 	}
-	a.db.audit(userFromCtx(r).Name, note+"（准备重新扫描）")
+	a.db.audit(userFromCtx(r).Name, note+"（未触发扫描）")
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 
@@ -558,6 +559,15 @@ func (a *App) handleTaskDelete(w http.ResponseWriter, r *http.Request) {
 	a.eng.DeleteTask(id)
 	a.db.audit(userFromCtx(r).Name, "删除任务 #"+r.PathValue("id"))
 	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
+// handleTaskErrors 返回某任务的全部结构化失败日志（按站点、阶段分组回看）。
+func (a *App) handleTaskErrors(w http.ResponseWriter, r *http.Request) {
+	id := parseInt64(r.PathValue("id"))
+	writeJSON(w, 200, map[string]any{
+		"taskId": id,
+		"errors": a.db.taskErrorsFor(id),
+	})
 }
 
 /* ---------- export ---------- */

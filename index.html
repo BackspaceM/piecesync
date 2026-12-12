@@ -304,7 +304,17 @@
               <div class="slider-row"><span class="sl-label">突发容量</span><input type="range" id="burst-hash" min="2" max="30" step="1" value="10"><span class="sl-val" style="color:var(--cyan)" id="burstVal-hash">10</span></div>
               <div class="slider-row"><span class="sl-label">退避基数</span><input type="range" id="bbase-hash" min="2" max="30" step="1" value="5"><span class="sl-val" style="color:var(--cyan)" id="bbaseVal-hash">5s</span></div>
               <div class="slider-row"><span class="sl-label">退避上限</span><input type="range" id="bmax-hash" min="10" max="300" step="10" value="120"><span class="sl-val" style="color:var(--cyan)" id="bmaxVal-hash">120s</span></div>
-              <div class="q-list-title" style="margin-top:6px"><span>站点独立限速</span><span class="mono" id="siteLimitMeta-hash">留空继承全局</span></div>
+              <div class="q-list-title" style="margin-top:6px">
+                <span>站点独立限速</span>
+                <span class="site-limit-actions">
+                  <span class="mono" id="siteLimitMeta-hash">留空继承全局</span>
+                  <button class="site-add-btn" data-add="hash" title="添加站点独立限速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+                  <div class="site-add-menu" id="siteAddMenu-hash" hidden>
+                    <input type="text" class="site-add-search" placeholder="搜索站点…">
+                    <div class="site-add-options"></div>
+                  </div>
+                </span>
+              </div>
               <div class="site-limits" id="siteLimits-hash"></div>
               <div class="q-list-title"><span>等待队列</span><span class="mono" id="qlen-hash">0 items</span></div>
               <div class="q-list" id="qlist-hash"></div>
@@ -340,7 +350,17 @@
               <div class="slider-row"><span class="sl-label">突发容量</span><input type="range" id="burst-dl" min="2" max="20" step="1" value="6"><span class="sl-val" style="color:var(--amber)" id="burstVal-dl">6</span></div>
               <div class="slider-row"><span class="sl-label">退避基数</span><input type="range" id="bbase-dl" min="2" max="60" step="2" value="10"><span class="sl-val" style="color:var(--amber)" id="bbaseVal-dl">10s</span></div>
               <div class="slider-row"><span class="sl-label">退避上限</span><input type="range" id="bmax-dl" min="20" max="600" step="20" value="300"><span class="sl-val" style="color:var(--amber)" id="bmaxVal-dl">300s</span></div>
-              <div class="q-list-title" style="margin-top:6px"><span>站点独立限速</span><span class="mono" id="siteLimitMeta-dl">留空继承全局</span></div>
+              <div class="q-list-title" style="margin-top:6px">
+                <span>站点独立限速</span>
+                <span class="site-limit-actions">
+                  <span class="mono" id="siteLimitMeta-dl">留空继承全局</span>
+                  <button class="site-add-btn" data-add="dl" title="添加站点独立限速"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+                  <div class="site-add-menu" id="siteAddMenu-dl" hidden>
+                    <input type="text" class="site-add-search" placeholder="搜索站点…">
+                    <div class="site-add-options"></div>
+                  </div>
+                </span>
+              </div>
               <div class="site-limits" id="siteLimits-dl"></div>
               <div class="q-list-title"><span>等待队列</span><span class="mono" id="qlen-dl">0 items</span></div>
               <div class="q-list" id="qlist-dl"></div>
@@ -364,7 +384,8 @@
         <div class="card">
           <div class="card-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-            限速与退避事件日志
+            限速与失败日志
+            <input type="text" id="eventLogSearch" class="ev-search" placeholder="搜站点 / 种子 / 错误…" title="按站点名、种子名或错误内容过滤">
           </div>
           <div class="event-log" id="eventLog"></div>
         </div>
@@ -382,7 +403,7 @@
               <option value="">全部启用的下载器</option>
             </select>
             <button class="btn primary" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>立即扫描</button>
-            <button class="btn" id="clearTasksBtn" title="清空全部任务后重新扫描">清空重扫</button>
+            <button class="btn" id="clearTasksBtn" title="清空全部任务记录，不触发扫描">清空任务</button>
           </div>
         </div>
         <div class="task-toolbar">
@@ -543,7 +564,7 @@
             <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 15.2c2.3.3 4 1.9 4.5 4.3"/></svg>账户列表 <span class="badge cyan" id="userCountBadge">1 个账户</span></div>
             <div class="users-table-wrap">
               <table class="task-table users-table">
-                <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>创建时间</th><th>最后登录</th><th style="text-align:right">操作</th></tr></thead>
+                <thead><tr><th>用户</th><th>角色</th><th title="启用=可登录；停用=禁止登录">状态</th><th>创建时间</th><th>最后登录</th><th style="text-align:right">操作</th></tr></thead>
                 <tbody id="usersTbody"></tbody>
               </table>
             </div>
@@ -848,7 +869,7 @@ const STRATEGY_DEFAULT={
   autoScan:true,scanCron:'*/30 * * * *',sourceClient:'',onlyComplete:true,minSize:5,
   exclude:'sample\ntrailer\ntc\ncam',categories:'',
   maxSites:3,autoRetry:true,retryCount:3,
-  verifyMode:'skip',addPaused:false,categoryTpl:'CrossSeed-{site}',tagTpl:'piecesync,{site}',
+  verifyMode:'skip',addPaused:false,categoryTpl:'',tagTpl:'piecesync,{site}',
   notify:{telegram:false,bark:false,webhook:false,telegramToken:'',barkKey:'',webhookUrl:'',proxy:''},
   notifyEvents:{hit:true,done:true,fail:true,throttle:false,scan:true},
   maskKeys:true,logDays:30,timeout:15,
@@ -882,7 +903,7 @@ const state={
   },
   series:{hash:Array(60).fill(0),dl:Array(60).fill(0),events:Array(60).fill(0)},
   stats:{matched:0,todayHit:0,volume:0,throttle:0,local:0},
-  events:[],activity:[],
+  events:[],activity:[],taskErrors:[],
   filter:'all',search:'',sort:'time',selected:new Set(),siteQueues:[],clientFilter:'',taskPage:1,
   editingSite:null,detailTask:null,removedBuffer:null,
 };
@@ -909,11 +930,32 @@ function renderActivity(){
   activityHtml=html;
   $('#activityList').innerHTML=html;
 }
+const STAGE_LABEL={hash:'读种/指纹',query:'站点查询',dl:'下载/注入'};
 function renderEventLog(){
   const colors={throttle:'var(--red)',recover:'var(--green)',info:'var(--cyan)',done:'var(--amber)'};
-  const html=state.events.map(e=>
-    `<div class="act-item"><span class="act-time">${e.t}</span><span class="act-dot" style="background:${colors[e.type]||'var(--dim)'}"></span><span class="act-text"><b>[${e.q==='hash'?'查询队列':'下载队列'}]</b> ${esc(e.msg)}</span></div>`).join('')
-    ||'<div class="q-empty">暂无限速事件 · 队列运行平稳</div>';
+  const kw=(($('#eventLogSearch')&&$('#eventLogSearch').value)||'').trim().toLowerCase();
+  // 限速/退避事件 + 结构化失败日志，合并后按时间倒序
+  const rows=[];
+  state.events.forEach(e=>{
+    if(kw&&e.msg.toLowerCase().indexOf(kw)<0)return;
+    rows.push({_ts:e._ts,t:e.t,dot:colors[e.type]||'var(--dim)',
+      tag:e.q==='hash'?'查询队列':(e.q==='dl'?'下载队列':e.q),
+      text:esc(e.msg), taskId:0});
+  });
+  state.taskErrors.forEach(e=>{
+    const hay=(e.taskName+' '+e.siteName+' '+e.msg+' '+(STAGE_LABEL[e.stage]||e.stage)).toLowerCase();
+    if(kw&&hay.indexOf(kw)<0)return;
+    const label=esc(STAGE_LABEL[e.stage]||e.stage);
+    const site=e.siteName?` · ${esc(e.siteName)}`:'';
+    const name=e.taskName?esc(e.taskName):('任务 #'+e.taskId);
+    rows.push({_ts:e._ts,t:e.t,dot:'var(--red)',tag:'失败 · '+label,
+      text:`<span class="ev-fail-name">${name}${site}</span> <span class="ev-fail-msg">${esc(e.msg)}</span>`,
+      taskId:e.taskId});
+  });
+  rows.sort((a,b)=>(b._ts||0)-(a._ts||0));
+  const html=rows.map(r=>
+    `<div class="act-item"${r.taskId?` data-task-id="${r.taskId}" style="cursor:pointer" title="查看该种子详情"`:''}><span class="act-time">${r.t}</span><span class="act-dot" style="background:${r.dot};box-shadow:0 0 6px ${r.dot}"></span><span class="act-text"><b>[${r.tag}]</b> ${r.text}</span></div>`).join('')
+    || (kw?'没有匹配的失败日志':'暂无限速事件与失败日志 · 队列运行平稳');
   if(html===eventLogHtml)return;
   eventLogHtml=html;
   $('#eventLog').innerHTML=html;
@@ -958,7 +1000,8 @@ function hydrate(d){
   if(d.series&&Array.isArray(d.series.hash))state.series=d.series;
   if(d.stats)Object.assign(state.stats,d.stats);
   if(typeof d.throttledTotal==='number')state.stats.throttle=d.throttledTotal;
-  state.events=(d.events||[]).map(e=>({t:hm(e.t),q:e.q,msg:e.msg,type:e.type}));
+  state.events=(d.events||[]).map(e=>({t:hm(e.t),_ts:e.t||0,q:e.q,msg:e.msg,type:e.type}));
+  state.taskErrors=(d.taskErrors||[]).map(e=>({t:hm(e.t),_ts:e.t||0,taskId:e.taskId,taskName:e.taskName,siteName:e.siteName,stage:e.stage,msg:e.msg}));
   state.activity=(d.activity||[]).map(a=>({t:hm(a.t),html:a.html,color:a.color}));
   nextScanAt=d.nextScanAt||0;lastSync=d.lastSync||0;
   if(Array.isArray(d.users))users=d.users.map(u=>Object.assign({},u,{created:(u.created||0)*1000,lastLogin:u.lastLogin?u.lastLogin*1000:0}));
@@ -1266,6 +1309,14 @@ const SITE_PRESETS=[
   {name:'2xFree',url:'https://pt.2xfree.org/api/pieces-hash',color:'#5080d0'},
   {name:'阿童木 HDAtmos',url:'https://hdatmos.club/api/pieces-hash',color:'#8090e0'},
   {name:'3WMG 明教',url:'https://www.3wmg.com/api/pieces-hash',color:'#d0a040'},
+  {name:'AGSVPT',url:'https://pt.agsvpt.cn/api/pieces-hash',color:'#7ac8f0'},
+  {name:'麒麟 HDKylin',url:'https://www.hdkyl.in/api/pieces-hash',color:'#e0a040'},
+  {name:'UBits',url:'https://ubits.club/api/pieces-hash',color:'#a0d060'},
+  {name:'自由农场',url:'https://pt.0ff.cc/api/pieces-hash',color:'#7fc98a'},
+  {name:'象站 PTvicomo',url:'https://ptvicomo.net/api/pieces-hash',color:'#c89ae0'},
+  {name:'OKPT',url:'https://www.okpt.net/api/pieces-hash',color:'#e0b070'},
+  {name:'青蛙 QingWa',url:'https://www.qingwapt.com/api/pieces-hash',color:'#6fd0c0'},
+  {name:'包子 T-Baozi',url:'https://p.t-baozi.cc/api/pieces-hash',color:'#e0d070'},
 ];
 SITE_PRESETS.forEach(p=>{
   const o=document.createElement('option');o.value=p.name;o.textContent=p.name;
@@ -1534,15 +1585,15 @@ async function doScan(forceAll){
 $('#scanBtn').onclick=()=>doScan();
 $('#injectBtn').onclick=()=>doScan(true);
 $('#clearTasksBtn').onclick=async()=>{
-  const ok=window.confirm('清空全部任务后重新扫描？\n\n默认保留「已注入辅种」标记，重扫时这些辅种种子会被跳过，不会重复套娃。\n此操作不可撤销。');
+  const ok=window.confirm('清空全部任务？\n\n只清空任务记录，不做任何扫描、不访问站点 API。\n清空后如需重建任务，再手动点「立即扫描」。\n默认保留「已注入辅种」标记，扫描时这些辅种会被跳过，避免套娃。\n此操作不可撤销。');
   if(!ok)return;
-  const all=window.confirm('是否连辅种标记一起清空？\n\n确定 = 全部种子（含历史辅种）都重新参与扫描；\n取消 = 保留标记，只重扫源种子。');
+  const all=window.confirm('是否连辅种标记一起清空？\n\n确定 = 之后扫描时全部种子（含历史辅种）都参与；\n取消 = 保留标记，扫描时跳过已知辅种。');
   const btn=$('#clearTasksBtn');btn.disabled=true;
   try{
     await api('/api/tasks/clear',{method:'POST',body:{clearInjected:all}});
     state.selected.clear();state.taskPage=1;
-    toast(all?'任务与辅种标记已清空':'任务已清空（辅种标记保留）');
-    await doScan(true);
+    toast(all?'任务与辅种标记已清空（未扫描）':'任务已清空，辅种标记保留（未扫描）');
+    await refreshUI();
   }catch(e){errToast(e);}
   finally{btn.disabled=false;}
 };
@@ -1554,6 +1605,11 @@ $('#resetQueueBtn').onclick=async()=>{
   }catch(e){errToast(e);}
 };
 $('#taskSearch').addEventListener('input',e=>{state.search=e.target.value;state.taskPage=1;renderTasks();});
+$('#eventLogSearch').addEventListener('input',()=>{eventLogHtml='';renderEventLog();});
+$('#eventLog').addEventListener('click',e=>{
+  const item=e.target.closest('.act-item[data-task-id]');
+  if(item&&item.dataset.taskId&&+item.dataset.taskId>0)openTaskDetail(+item.dataset.taskId);
+});
 $('#taskSort').addEventListener('change',e=>{state.sort=e.target.value;state.taskPage=1;renderTasks();});
 $$('#statusChips .chip').forEach(c=>c.onclick=()=>{
   $$('#statusChips .chip').forEach(x=>x.classList.remove('active'));
@@ -1623,10 +1679,35 @@ function openTaskDetail(id){
         const desc=unmatched&&i===2?'所有站点均未命中该 pieces-hash':(failed&&i===2?'请求失败 · 可重新匹配':s.desc);
         return `<div class="tl-step ${cls}"><div class="tl-dot">${cls==='done'?'✓':cls==='fail'?'✗':''}</div><div><div class="tl-name">${s.name}</div><div class="tl-desc">${esc(desc)}</div></div></div>`;
       }).join('')}
-    </div>`;
+    </div>
+    <div class="form-sec-title">失败日志 <span class="sec-hint">逐站点 · 逐阶段</span></div>
+    <div id="taskErrList" class="task-err-list"><div class="q-empty">加载中…</div></div>`;
   $('#tdRetry').style.display=(failed||unmatched||t.status==='seeding')?'inline-flex':'none';
   $('#tdResume').style.display=t.status==='paused'?'inline-flex':'none';
   openDrawer('#taskDrawer');
+  loadTaskErrors(id);
+}
+
+async function loadTaskErrors(id){
+  const box=$('#taskErrList');
+  if(!box)return;
+  try{
+    const d=await api('/api/tasks/'+id+'/errors');
+    if(state.detailTask!==id||!$('#taskErrList'))return; // 详情已切换，避免写错任务
+    const errs=d.errors||[];
+    if(!errs.length){box.innerHTML='<div class="q-empty">该种子暂无失败记录</div>';return;}
+    box.innerHTML=errs.map(e=>{
+      const label=esc(STAGE_LABEL[e.stage]||e.stage||'失败');
+      const site=e.siteName?esc(e.siteName):'本地';
+      const time=hm(e.t);
+      return `<div class="task-err-row">
+        <div class="te-head"><span class="badge red">${label}</span><span class="te-site">${site}</span><span class="te-time mono">${time}</span></div>
+        <div class="te-msg">${esc(e.msg)}</div>
+      </div>`;
+    }).join('');
+  }catch(err){
+    if(box)box.innerHTML='<div class="q-empty">失败日志加载失败：'+esc(err.message)+'</div>';
+  }
 }
 $('#tdResume').onclick=()=>{if(state.detailTask){closeDrawers();resumeTask(state.detailTask);}};
 $('#tdRetry').onclick=()=>{if(state.detailTask){closeDrawers();retryTask(state.detailTask);}};
@@ -1700,53 +1781,132 @@ SLIDERS.forEach(([param,q,label,suffix])=>{
 });
 /* ================= per-site queue limits ================= */
 const siteLimitSig={hash:'',dl:''};
+const siteLimitOpen={hash:new Set(),dl:new Set()};
+const siteLimitShown={hash:new Set(),dl:new Set()}; // 需要显示的站点（已配置 + 已添加待填）
+function syncSiteLimitShown(rows){
+  ['hash','dl'].forEach(kind=>rows.forEach(r=>{
+    if(kind==='hash'?r.hashOverride:r.dlOverride) siteLimitShown[kind].add(r.id);
+  }));
+}
+function fillAddMenu(kind,rows,shown){
+  const menu=$('#siteAddMenu-'+kind),btn=document.querySelector(`.site-add-btn[data-add="${kind}"]`);
+  if(!menu||!btn)return;
+  const opts=menu.querySelector('.site-add-options'),search=menu.querySelector('.site-add-search');
+  const avail=()=>rows.filter(r=>!shown.has(r.id));
+  const paint=(kw='')=>{
+    const list=avail().filter(r=>!kw||r.name.toLowerCase().includes(kw.toLowerCase())||r.id.toLowerCase().includes(kw.toLowerCase()));
+    opts.innerHTML=list.length?list.map(r=>`<div class="site-add-opt" data-id="${r.id}"><span class="dot" style="background:${r.color||'var(--dim)'}"></span><span>${esc(r.name)}</span></div>`).join(''):'<div class="site-add-none">没有可添加的站点</div>';
+    opts.querySelectorAll('.site-add-opt').forEach(el=>el.onclick=()=>{
+      const id=el.dataset.id;
+      shown.add(id);siteLimitOpen[kind].add(id);siteLimitSig[kind]='';
+      menu.hidden=true;search.value='';
+      renderSiteLimits();
+    });
+  };
+  if(!search.dataset.bound){
+    search.dataset.bound='1';
+    search.addEventListener('input',()=>paint(search.value.trim()));
+  }
+  if(!btn.dataset.bound){
+    btn.dataset.bound='1';
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const willOpen=menu.hidden;
+      document.querySelectorAll('.site-add-menu').forEach(m=>{if(m!==menu)m.hidden=true;});
+      menu.hidden=!willOpen;
+      if(willOpen){search.value='';paint();search.focus();}
+    };
+    document.addEventListener('click',e=>{
+      if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))menu.hidden=true;
+    });
+  }
+  if(!menu.hidden)paint(search.value.trim());
+}
 function renderSiteLimits(){
   const rows=state.siteQueues||[];
+  syncSiteLimitShown(rows);
   ['hash','dl'].forEach(kind=>{
     const box=$('#siteLimits-'+kind);if(!box)return;
-    const meta=$('#siteLimitMeta-'+kind);if(meta)meta.textContent=`${rows.length} 个站点 · 留空继承全局`;
-    const sig=rows.map(r=>{
+    const shown=siteLimitShown[kind];
+    const configured=rows.filter(r=>kind==='hash'?r.hashOverride:r.dlOverride).length;
+    const meta=$('#siteLimitMeta-'+kind);if(meta)meta.textContent=`${configured} 个站点已独立 · 其余继承全局`;
+    fillAddMenu(kind,rows,shown);
+    const shownRows=rows.filter(r=>shown.has(r.id));
+    const sig=shownRows.map(r=>{
       const q=r[kind],ov=kind==='hash'?r.hashOverride:r.dlOverride;
       const own=kind==='hash'?r.hashOwn:r.dlOwn;
       return `${r.id}:${ov?1:0}:${r.enabled?1:0}:${q.rate}:${q.conc}:${q.burst}:${q.bbase}:${q.bmax}:${own?(own.rate||0)+','+(own.conc||0)+','+(own.burst||0)+','+(own.bbase||0)+','+(own.bmax||0):'-'}`;
-    }).join('|');
+    }).join('|')+'#'+shownRows.map(r=>r.id).join(',');
     if(sig!==siteLimitSig[kind]){
       siteLimitSig[kind]=sig;
-      box.innerHTML=rows.map(r=>{
-        const q=r[kind],ov=kind==='hash'?r.hashOverride:r.dlOverride;
-        const own=kind==='hash'?r.hashOwn:r.dlOwn;
-        const val=f=>own&&own[f]?String(own[f]):'';
-        return `<div class="site-limit-row" data-id="${r.id}">
-          <div class="sl-top">
-            <span class="sl-name"><span class="dot" style="background:${r.color||'var(--dim)'}"></span>${esc(r.name)}${ov?'<span class="sl-badge">独立</span>':''}${r.enabled?'':'<span class="sl-badge" style="background:rgba(255,255,255,.05);color:var(--dim);border-color:var(--line2)">停用</span>'}</span>
-            <span class="sl-live" data-live></span>
-          </div>
-          <div class="sl-inputs">
-            <label>速率<input type="number" class="lim-in" data-f="rate" min="0" step="1" value="${val('rate')}" placeholder="${q.rate}" title="请求速率（次/分），留空继承全局 ${q.rate}"></label>
-            <label>并发<input type="number" class="lim-in" data-f="conc" min="0" max="10" step="1" value="${val('conc')}" placeholder="${q.conc}" title="并发上限，留空继承全局 ${q.conc}"></label>
-            <label>突发<input type="number" class="lim-in" data-f="burst" min="0" step="1" value="${val('burst')}" placeholder="${q.burst}" title="突发容量，留空继承全局 ${q.burst}"></label>
-            <label>退避基数<input type="number" class="lim-in" data-f="bbase" min="0" step="1" value="${val('bbase')}" placeholder="${q.bbase}" title="退避基数（秒），留空继承全局 ${q.bbase}"></label>
-            <label>退避上限<input type="number" class="lim-in" data-f="bmax" min="0" step="1" value="${val('bmax')}" placeholder="${q.bmax}" title="退避上限（秒），留空继承全局 ${q.bmax}"></label>
-          </div>
-        </div>`;
-      }).join('');
-      box.querySelectorAll('.lim-in').forEach(inp=>inp.addEventListener('change',()=>saveSiteLimits(inp.closest('.site-limit-row').dataset.id)));
+      if(!shownRows.length){
+        box.innerHTML='<div class="site-empty">全部站点继承全局限速 · 用上方下拉添加独立配置</div>';
+      }else{
+        box.innerHTML=shownRows.map(r=>{
+          const q=r[kind],ov=kind==='hash'?r.hashOverride:r.dlOverride;
+          const own=kind==='hash'?r.hashOwn:r.dlOwn;
+          const val=f=>own&&own[f]?String(own[f]):'';
+          const opened=siteLimitOpen[kind].has(r.id);
+          return `<div class="site-limit-row${opened?' open':''}" data-id="${r.id}">
+            <div class="sl-top" data-toggle>
+              <span class="sl-name"><svg class="sl-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg><span class="dot" style="background:${r.color||'var(--dim)'}"></span>${esc(r.name)}${ov?'<span class="sl-badge">独立</span>':''}${r.enabled?'':'<span class="sl-badge" style="background:rgba(255,255,255,.05);color:var(--dim);border-color:var(--line2)">停用</span>'}</span>
+              <span class="sl-live" data-live></span>
+              <button class="sl-remove" data-remove title="移除独立限速，恢复继承全局"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            </div>
+            <div class="sl-inputs">
+              <label>速率<input type="number" class="lim-in" data-f="rate" min="0" step="1" value="${val('rate')}" placeholder="${q.rate}" title="请求速率（次/分），留空继承全局 ${q.rate}"></label>
+              <label>并发<input type="number" class="lim-in" data-f="conc" min="0" max="10" step="1" value="${val('conc')}" placeholder="${q.conc}" title="并发上限，留空继承全局 ${q.conc}"></label>
+              <label>突发<input type="number" class="lim-in" data-f="burst" min="0" step="1" value="${val('burst')}" placeholder="${q.burst}" title="突发容量，留空继承全局 ${q.burst}"></label>
+              <label>退避基数<input type="number" class="lim-in" data-f="bbase" min="0" step="1" value="${val('bbase')}" placeholder="${q.bbase}" title="退避基数（秒），留空继承全局 ${q.bbase}"></label>
+              <label>退避上限<input type="number" class="lim-in" data-f="bmax" min="0" step="1" value="${val('bmax')}" placeholder="${q.bmax}" title="退避上限（秒），留空继承全局 ${q.bmax}"></label>
+            </div>
+          </div>`;
+        }).join('');
+        box.querySelectorAll('.sl-top[data-toggle]').forEach(el=>el.addEventListener('click',()=>{
+          const row=el.closest('.site-limit-row'),id=row.dataset.id,set=siteLimitOpen[kind];
+          if(set.has(id)){set.delete(id);row.classList.remove('open');}
+          else{set.add(id);row.classList.add('open');}
+        }));
+        box.querySelectorAll('.sl-remove').forEach(btn=>btn.addEventListener('click',async e=>{
+          e.stopPropagation();
+          const id=btn.closest('.site-limit-row').dataset.id;
+          if(!window.confirm('移除该站点的独立限速，恢复继承全局？'))return;
+          const zero={rate:0,conc:0,burst:0,bbase:0,bmax:0};
+          const other=kind==='hash'?'dl':'hash';
+          try{
+            await api(`/api/sites/${id}/limits`,{method:'PUT',body:{hash:kind==='hash'?zero:getStoredLimit(id,'hash'),dl:kind==='dl'?zero:getStoredLimit(id,'dl')}});
+            const s=sites.find(x=>x.id===id);
+            if(s){ if(kind==='hash')s.hashQ=null; else s.dlQ=null; }
+            ['hash','dl'].forEach(k=>{siteLimitShown[k].delete(id);siteLimitOpen[k].delete(id);});
+            siteLimitSig.hash='';siteLimitSig.dl='';
+            await refreshUI();
+            toast('已移除，恢复继承全局');
+          }catch(err){errToast(err);}
+        }));
+        box.querySelectorAll('.lim-in').forEach(inp=>inp.addEventListener('change',()=>saveSiteLimits(inp.closest('.site-limit-row').dataset.id)));
+      }
     }
-    rows.forEach(r=>{
+    shownRows.forEach(r=>{
       const row=box.querySelector(`.site-limit-row[data-id="${r.id}"]`);if(!row)return;
       const q=r[kind],live=row.querySelector('[data-live]');
       if(live)live.innerHTML=q.backoff>0?`<span style="color:var(--red)">退避 ${q.backoff}s</span>`:`${Math.floor(q.tokens)} 令牌 · 队列 ${q.waiting}`;
     });
   });
 }
+function readSiteLimit(id,kind){
+  const box=$('#siteLimits-'+kind),row=box&&box.querySelector(`.site-limit-row[data-id="${id}"]`);
+  if(!row)return getStoredLimit(id,kind);
+  const g=f=>{const el=row.querySelector(`[data-f="${f}"]`);const v=el&&el.value!==''?+el.value:0;return (!v||v<0)?0:v;};
+  return {rate:g('rate'),conc:g('conc'),burst:g('burst'),bbase:g('bbase'),bmax:g('bmax')};
+}
+function getStoredLimit(id,kind){
+  const r=(state.siteQueues||[]).find(x=>x.id===id);
+  const own=kind==='hash'?(r&&r.hashOwn):(r&&r.dlOwn);
+  if(!own)return {rate:0,conc:0,burst:0,bbase:0,bmax:0};
+  return {rate:own.rate||0,conc:own.conc||0,burst:own.burst||0,bbase:own.bbase||0,bmax:own.bmax||0};
+}
 async function saveSiteLimits(id){
-  const read=kind=>{
-    const box=$('#siteLimits-'+kind),row=box&&box.querySelector(`.site-limit-row[data-id="${id}"]`);
-    if(!row)return {rate:0,conc:0,burst:0,bbase:0,bmax:0};
-    const g=f=>{const el=row.querySelector(`[data-f="${f}"]`);const v=el&&el.value!==''?+el.value:0;return (!v||v<0)?0:v;};
-    return {rate:g('rate'),conc:g('conc'),burst:g('burst'),bbase:g('bbase'),bmax:g('bmax')};
-  };
-  const body={hash:read('hash'),dl:read('dl')};
+  const body={hash:readSiteLimit(id,'hash'),dl:readSiteLimit(id,'dl')};
   try{
     await api(`/api/sites/${id}/limits`,{method:'PUT',body});
     const s=sites.find(x=>x.id===id);
@@ -2209,7 +2369,10 @@ function renderUsers(){
         <option value="operator" ${u.role==='operator'?'selected':''}>操作员</option>
         <option value="viewer" ${u.role==='viewer'?'selected':''}>只读</option>
       </select></td>
-      <td><label class="switch"><input type="checkbox" class="u-active" data-id="${u.id}" ${u.active?'checked':''} ${self?'disabled':''}><span class="track"></span><span class="knob"></span></label></td>
+      <td><div class="u-status">
+        <span class="st-dot ${u.active?'on':'off'}"></span><span class="st-text">${u.active?'启用':'停用'}</span>
+        <label class="switch"><input type="checkbox" class="u-active" data-id="${u.id}" ${u.active?'checked':''} ${self?'disabled':''}><span class="track"></span><span class="knob"></span></label>
+      </div></td>
       <td class="mono u-time">${fmtDate(u.created)}</td>
       <td class="mono u-time">${u.lastLogin?fmtDT(u.lastLogin):'从未'}</td>
       <td style="text-align:right;white-space:nowrap">

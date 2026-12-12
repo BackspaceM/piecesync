@@ -108,6 +108,7 @@ func main() {
 	mux.HandleFunc("POST /api/tasks/clear", app.requireAuth("admin", "operator")(app.handleTasksClear))
 	mux.HandleFunc("POST /api/tasks/{id}/retry", app.requireAuth("admin", "operator")(app.handleTaskRetry))
 	mux.HandleFunc("POST /api/tasks/{id}/resume", app.requireAuth("admin", "operator")(app.handleTaskResume))
+	mux.HandleFunc("GET /api/tasks/{id}/errors", app.requireAuth()(app.handleTaskErrors))
 	mux.HandleFunc("DELETE /api/tasks/{id}", app.requireAuth("admin", "operator")(app.handleTaskDelete))
 
 	mux.HandleFunc("GET /api/users", app.requireAuth("admin")(app.handleUsersList))
